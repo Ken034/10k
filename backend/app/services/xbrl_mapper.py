@@ -46,6 +46,8 @@ TAGS = {
             "IncomeTaxExpenseBenefitContinuingOperations",
             "TaxExpense",
             "IncomeTaxExpenseContinuingOperations",
+            "CurrentTaxExpenseIncome",
+            "TaxExpenseIncome",
         ],
         "income_before_tax": [
             "IncomeBeforeIncomeTax",
@@ -77,6 +79,8 @@ TAGS = {
             "Borrowings",
             "LongTermDebtAndCapitalLeaseObligations",
             "LongTermDebtAndLeaseObligations",
+            "DebtSecurities",
+            "DebtSecuritiesNoncurrent",
         ],
         "ppe": [
             "PropertyPlantAndEquipmentNet",
@@ -94,6 +98,8 @@ TAGS = {
         "stockholders_equity": [
             "StockholdersEquity",
             "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+            "Equity",
+            "EquityAttributableToOwnersOfParent",
         ],
         "assets": ["Assets"],
         "shares_diluted": [
