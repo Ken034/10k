@@ -1,5 +1,5 @@
 services:
-  # Backend API — FastAPI + SQLite
+  # Backend API — FastAPI + Neon PostgreSQL
   - type: web
     name: sec-analyst-api
     runtime: python
@@ -7,20 +7,26 @@ services:
     region: oregon
     buildCommand: cd backend && pip install -r requirements.txt
     startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
     envVars:
-      - key: DATABASE_URL
-        value: sqlite+aiosqlite:///app.db
-      - key: SEC_USER_AGENT
-        value: "SEC Financial Analyst contact@example.com"
       - key: ENVIRONMENT
         value: production
       - key: PREFETCH_ENABLED
         value: false
+      - key: SEC_USER_AGENT
+        value: "10KAnnualReport jorve@comlb29.com"
+      - key: QWEN_MODEL
+        value: qwen-plus
+      # Secrets: set these in the Render dashboard (Values > Add Environment Variable)
+      # so they never land in the repo.
+      - key: DATABASE_URL
+        sync: false
+      - key: QWEN_API_KEY
+        sync: false
+      - key: QWEN_BASE_URL
+        sync: false
 
-# Frontend deployed separately as a static site (not via Blueprint)
-# See deployment instructions — create it manually on Render dashboard:
-#   Type: Static Site
-#   Build Command: cd frontend && npm install && npm run build
-#   Publish Path: frontend/dist
-#   Env: VITE_API_BASE = https://sec-analyst-api.onrender.com
-#   Env: VITE_GA_ID = G-45EEYCC4CC
+# Frontend is hosted on Vercel (https://www.comlb29.com), not Render.
+# After this service is live, set in Vercel project env vars:
+#   VITE_API_BASE  = https://sec-analyst-api.onrender.com
+#   VITE_GA_ID     = G-45EEYCC4CC
