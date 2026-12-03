@@ -3,8 +3,9 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.config import settings
 from app.database import init_db
-from app.routers import company, filings
+from app.routers import auth, company, filings, unsubscribe, watchlist
 from app.scheduler import start_scheduler
 from app.services.sec_client import get_ticker_mapping
 import os
@@ -25,9 +26,10 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="SEC Financial Analyst", lifespan=lifespan)
 
+_origins = [origin.strip() for origin in settings.frontend_origins.split(",") if origin.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -35,6 +37,9 @@ app.add_middleware(
 
 app.include_router(company.router)
 app.include_router(filings.router)
+app.include_router(auth.router)
+app.include_router(watchlist.router)
+app.include_router(unsubscribe.router)
 
 
 @app.get("/api/health")

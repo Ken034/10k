@@ -53,7 +53,7 @@ export default function DetailRail({ report }) {
       <section className="report-panel report-business">
         <h2>Business</h2>
         {business?.summary ? (
-          <p>{clampText(business.summary, 1100)}</p>
+          <p>{clampText(business.summary, 700)}</p>
         ) : (
           <p className="muted">No business summary available from the quote source.</p>
         )}

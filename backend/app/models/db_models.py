@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, DateTime, Text, ForeignKey, Boolean, Index
+from sqlalchemy import Column, Integer, String, Float, DateTime, Text, ForeignKey, Boolean, Index, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.sql import func
 from app.database import Base
@@ -82,3 +82,91 @@ class AsianStockCache(Base):
     financial_data = Column(Text)  # JSON string of financial table
     cached_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+# --------------------------------------------------------------------------- #
+# email subscriptions
+# --------------------------------------------------------------------------- #
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String(320), unique=True, nullable=False, index=True)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class AuthToken(Base):
+    """Single-use, short-lived magic-link token. Only the SHA-256 hash is stored."""
+
+    __tablename__ = "auth_tokens"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    email = Column(String(320), nullable=False, index=True)
+    token_hash = Column(String(64), unique=True, nullable=False, index=True)
+    purpose = Column(String(30), default="magic_link", nullable=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    used_at = Column(DateTime(timezone=True))
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+
+
+class UserSession(Base):
+    __tablename__ = "user_sessions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    token_hash = Column(String(64), unique=True, nullable=False, index=True)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class WatchlistItem(Base):
+    __tablename__ = "watchlist_items"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    ticker = Column(String(20), nullable=False, index=True)
+    market = Column(String(10), nullable=False)  # US | HK | CN
+    company_name = Column(String(500))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (UniqueConstraint("user_id", "ticker", name="uq_watchlist_user_ticker"),)
+
+
+class FilingEvent(Base):
+    """Annual filing discovered by the watcher (one row per company/form/period)."""
+
+    __tablename__ = "filing_events"
+
+    id = Column(Integer, primary_key=True, index=True)
+    ticker = Column(String(20), nullable=False, index=True)
+    market = Column(String(10), nullable=False)
+    form = Column(String(30), nullable=False)
+    fiscal_period = Column(String(20), nullable=False)  # e.g. "2024"
+    filed_at = Column(DateTime(timezone=True), nullable=False)
+    url = Column(Text)
+    accession = Column(String(60))
+    source = Column(String(30))  # SEC | HKEX | CNINFO
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("market", "ticker", "form", "fiscal_period", name="uq_filing_event_period"),
+    )
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    filing_event_id = Column(Integer, ForeignKey("filing_events.id"), nullable=False, index=True)
+    ticker = Column(String(20), nullable=False, index=True)
+    fiscal_period = Column(String(20), nullable=False)
+    status = Column(String(20), default="sent", nullable=False)  # sent | dryrun | failed
+    detail = Column(Text)
+    sent_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "ticker", "fiscal_period", name="uq_notification_user_period"),
+    )

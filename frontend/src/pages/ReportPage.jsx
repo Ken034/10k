@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Printer } from 'lucide-react'
 import { fetchReport } from '../services/api'
+import FollowButton from '../components/FollowButton'
 import ReportHeader from '../components/report/ReportHeader'
 import SnapshotRail from '../components/report/SnapshotRail'
 import FinancialGrid from '../components/report/FinancialGrid'
@@ -42,10 +43,17 @@ export default function ReportPage() {
           Back to company
         </button>
         <div className="report-toolbar-title">One-page equity report</div>
-        <button type="button" onClick={() => window.print()} disabled={!report}>
-          <Printer className="h-4 w-4" />
-          Print report
-        </button>
+        <div className="report-toolbar-actions">
+          <FollowButton
+            ticker={ticker}
+            companyName={report?.meta?.name}
+            variant="report"
+          />
+          <button type="button" onClick={() => window.print()} disabled={!report}>
+            <Printer className="h-4 w-4" />
+            Print report
+          </button>
+        </div>
       </div>
 
       {loading ? (

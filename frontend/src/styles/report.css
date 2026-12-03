@@ -47,6 +47,12 @@
   cursor: not-allowed;
 }
 
+.report-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .report-toolbar-title {
   font-size: 13px;
   letter-spacing: 0.14em;

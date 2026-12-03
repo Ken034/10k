@@ -350,3 +350,17 @@ def test_legacy_table_fallback():
     assert years == [2022, 2023]
     assert series["revenue"] == [100.0, 120.0]
     assert series["net_income"] == [10.0, 12.0]
+
+
+def test_string_year_keys_from_akshare_are_matched():
+    metrics = {
+        "revenue": {"2023": 90.0, "2024": 100.0},
+        "net_profit": {"2023": 9.0, "2024": 11.0},
+        "eps_diluted": {"2023": 1.5, "2024": 1.8},
+    }
+    years = fiscal_years_from_metrics(metrics)
+    series = series_from_metrics(metrics, years)
+    assert years == [2023, 2024]
+    assert series["revenue"] == [90.0, 100.0]
+    assert series["net_income"] == [9.0, 11.0]
+    assert series["eps"] == [1.5, 1.8]

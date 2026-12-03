@@ -762,6 +762,13 @@ def fiscal_years_from_metrics(metrics_map: Dict[str, Dict[Any, Any]], limit: int
     return sorted(years)[-limit:]
 
 
+def _metric_value(raw: Dict[Any, Any], year: int) -> Any:
+    """Read a metric year that may be keyed by int, str or numpy integer."""
+    if year in raw:
+        return raw[year]
+    return raw.get(str(year))
+
+
 def series_from_metrics(
     metrics_map: Dict[str, Dict[Any, Any]], fiscal_years: Sequence[int]
 ) -> Dict[str, List[Optional[float]]]:
@@ -772,7 +779,7 @@ def series_from_metrics(
             raw = metrics_map.get(alias)
             if not raw:
                 continue
-            candidate = [_f(raw.get(year)) for year in fiscal_years]
+            candidate = [_f(_metric_value(raw, year)) for year in fiscal_years]
             if any(v is not None for v in candidate):
                 values = candidate
                 break

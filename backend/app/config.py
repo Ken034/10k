@@ -15,6 +15,38 @@ class Settings(BaseSettings):
     prefetch_enabled: bool = True
     environment: str = "production"
 
+    # Public URL of the frontend (used in magic links and unsubscribe pages).
+    frontend_base_url: str = "http://localhost:5173"
+    frontend_origins: str = "http://localhost:5173,http://localhost:4173"
+    api_base_url: str = "http://localhost:8000"
+
+    # Auth / sessions
+    session_secret: str = "dev-insecure-session-secret-change-me"
+    session_cookie_name: str = "comlb_session"
+    session_ttl_days: int = 30
+    magic_link_ttl_minutes: int = 15
+    magic_link_rate_limit: int = 3
+    cookie_secure: bool = False
+    cookie_samesite: str = "lax"
+
+    # Mail
+    mailer: str = "dryrun"  # dryrun | smtp | resend
+    mail_from: str = "COMLB Reports <reports@localhost>"
+    mail_dryrun_dir: str = ""
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_use_tls: bool = True
+    resend_api_key: str = ""
+    unsubscribe_secret: str = ""
+
+    # Filing watcher
+    watcher_enabled: bool = True
+    watcher_hour: int = 6
+    watcher_lookback_days: int = 30
+    chromium_bin: str = ""
+
     class Config:
         env_file = str(_ENV_FILE)
 

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Building2, TrendingUp, FileText } from 'lucide-react'
 import SearchBar from '../components/SearchBar'
 import FinancialTable from '../components/FinancialTable'
+import FollowButton from '../components/FollowButton'
 import { fetchCompany } from '../services/api'
 
 function formatMarketCap(val, currency = 'USD') {
@@ -158,14 +159,17 @@ export default function CompanyPage() {
                     )}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => navigate(`/company/${data.profile.ticker}/report`)}
-                  className="ml-auto inline-flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-sm font-medium text-amber-200 hover:bg-amber-500/20 transition-colors"
-                >
-                  <FileText className="w-4 h-4" />
-                  Value Line-style report
-                </button>
+                <div className="ml-auto flex flex-wrap items-center gap-2">
+                  <FollowButton ticker={data.profile.ticker} companyName={data.profile.name} />
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/company/${data.profile.ticker}/report`)}
+                    className="inline-flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-sm font-medium text-amber-200 hover:bg-amber-500/20 transition-colors"
+                  >
+                    <FileText className="w-4 h-4" />
+                    Value Line-style report
+                  </button>
+                </div>
               </div>
             </div>
 

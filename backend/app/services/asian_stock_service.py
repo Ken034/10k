@@ -311,6 +311,29 @@ def get_hk_code(ticker: str) -> str:
     return code.zfill(5)
 
 
+def _fetch_hk_report(hk_code: str, indicator: str) -> pd.DataFrame:
+    """Fetch an annual HK statement, supporting both AKShare call signatures.
+
+    Newer AKShare releases use (symbol, indicator, period); older ones used
+    (stock, symbol, indicator) and returned REPORT_DATE/STD_ITEM_NAME/AMOUNT.
+    """
+    try:
+        frame = ak.stock_financial_hk_report_em(
+            symbol=hk_code, indicator=indicator, period="年度"
+        )
+    except TypeError:
+        frame = ak.stock_financial_hk_report_em(
+            stock=hk_code, symbol=indicator, indicator="年度"
+        )
+    return frame.rename(
+        columns={
+            "报告期": "REPORT_DATE",
+            "项目名称": "STD_ITEM_NAME",
+            "金额": "AMOUNT",
+        }
+    )
+
+
 def get_exchange_name(ticker: str) -> str:
     """Get exchange name for display."""
     ticker_upper = ticker.upper()
@@ -495,7 +518,7 @@ def fetch_hk_stock_akshare(ticker: str, years: int = DISPLAY_YEARS) -> Optional[
 
         # Fetch income statement from AKShare
         try:
-            income_df = ak.stock_financial_hk_report_em(stock=hk_code, symbol='利润表', indicator='年度')
+            income_df = _fetch_hk_report(hk_code, '利润表')
             income_df['REPORT_DATE'] = pd.to_datetime(income_df['REPORT_DATE'])
             income_df['year'] = income_df['REPORT_DATE'].dt.year
             income_pivot = income_df.pivot_table(index='STD_ITEM_NAME', columns='year', values='AMOUNT', aggfunc='first')
@@ -608,7 +631,7 @@ def fetch_hk_stock_akshare(ticker: str, years: int = DISPLAY_YEARS) -> Optional[
 
         # Fetch balance sheet from AKShare
         try:
-            balance_df = ak.stock_financial_hk_report_em(stock=hk_code, symbol='资产负债表', indicator='年度')
+            balance_df = _fetch_hk_report(hk_code, '资产负债表')
             balance_df['REPORT_DATE'] = pd.to_datetime(balance_df['REPORT_DATE'])
             balance_df['year'] = balance_df['REPORT_DATE'].dt.year
             balance_pivot = balance_df.pivot_table(index='STD_ITEM_NAME', columns='year', values='AMOUNT', aggfunc='first')
@@ -725,7 +748,7 @@ def fetch_hk_stock_akshare(ticker: str, years: int = DISPLAY_YEARS) -> Optional[
         # Fetch cash flow from AKShare for depreciation (only for non-financial)
         if not is_financial:
             try:
-                cf_df = ak.stock_financial_hk_report_em(stock=hk_code, symbol='现金流量表', indicator='年度')
+                cf_df = _fetch_hk_report(hk_code, '现金流量表')
                 cf_df['REPORT_DATE'] = pd.to_datetime(cf_df['REPORT_DATE'])
                 cf_df['year'] = cf_df['REPORT_DATE'].dt.year
                 cf_pivot = cf_df.pivot_table(index='STD_ITEM_NAME', columns='year', values='AMOUNT', aggfunc='first')
