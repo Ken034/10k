@@ -7,6 +7,7 @@ import ReportHeader from '../components/report/ReportHeader'
 import SnapshotRail from '../components/report/SnapshotRail'
 import FinancialGrid from '../components/report/FinancialGrid'
 import DetailRail from '../components/report/DetailRail'
+import CompetitiveLandscape from '../components/report/CompetitiveLandscape'
 import '../styles/report.css'
 
 export default function ReportPage() {
@@ -98,6 +99,8 @@ export default function ReportPage() {
           </footer>
         </article>
       ) : null}
+
+      {!loading && !error ? <CompetitiveLandscape ticker={ticker} /> : null}
     </div>
   )
 }

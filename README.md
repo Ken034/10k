@@ -13,6 +13,7 @@ An agentic web app for Mulerun that monitors SEC EDGAR for new 10-K and 20-F fil
 - **Industry routing** — regular companies vs. banking/insurance use separate financial templates.
 - **CAGR summary** — 5/10/15-year compound growth.
 - **One-page equity report** — Value Line-style layout with 10-year record, projections, own 1–5 rating and print/PDF view (no Value Line marks or rankings are used).
+- **Competitive landscape** — `GET /api/company/{ticker}/peers` returns the subject plus up to 8 peers with the same industry and similar revenue, shown below the report as a table (subject highlighted, click-through to peer reports) and a growth-vs-margin scatter. Peers can be swapped for the session from the UI.
 - **Annual-report email alerts** — passwordless magic-link sign-in, a watchlist, SEC/HKEX/CNINFO filing watching, and an email with the one-page report attached as a PDF. A dry-run mailer writes `.eml` files locally, so the full loop can be exercised without mail credentials.
 - **Background pre-fetch** — caches S&P 500 companies daily.
 - **PostgreSQL storage** with analyst-friendly views.
@@ -142,26 +143,161 @@ one-page text PDF is generated so alerts still carry a valid attachment.
 | `WATCHER_ENABLED`, `WATCHER_HOUR`, `WATCHER_LOOKBACK_DAYS` | Daily watcher schedule and window |
 | `CHROMIUM_BIN` | Optional path to a Chromium/Chrome binary |
 
-## Deploying on Mulerun
+## Peer comparison (competitive landscape)
 
-1. Build the Docker image:
-   ```bash
-   docker build -t sec-analyst:latest .
-   ```
+`GET /api/company/{ticker}/peers?limit=6&extra=MSFT` returns the subject row plus
+4–8 peer rows. Each row has `ticker`, `name`, `market`, `market_cap` (USD
+millions), `revenue` and `revenue_fy` (latest fiscal year, USD millions),
+`revenue_growth_pct`, `net_margin_pct`, `roe_pct`, `pe`, rating 1–5 and
+`report_url`. The response also carries `selection` metadata: industry key and
+label, source (`sic`, `akshare` or `sector_bucket`), subject market,
+`cross_market_used`, candidate count and ranking notes.
 
-2. Push to your container registry (Docker Hub, GitHub Container Registry, etc.).
+Selection rules:
 
-3. On Mulerun, create a new VM/app and configure environment variables from `.env`.
+- Same market first. US industry comes from the SEC SIC code; HK/CN uses the
+  AKShare industry label, falling back to a coarse sector bucket.
+- Candidates are ranked by log-distance of latest annual revenue to the subject;
+  market cap is used only when revenue is unavailable.
+- The subject and tickers without usable financial statements are excluded;
+  peers whose latest revenue year is more than two years old are dropped.
+- Cross-market peers (HK → CN → US, or CN → HK → US) are added only when fewer
+  than 4 local peers are available, and are flagged `cross_market: true`.
+- Partial data stays `null` (never estimated). If the newest fiscal period looks
+  truncated (revenue below 55% of the adjacent prior year), the prior full year
+  is used and `revenue_partial_period` is set.
+- Results are cached in-process for 24 hours. A peer added with `extra=` is
+  marked `selection_reason: "user-added"` and lasts for that response only.
 
-4. Run the container, exposing port `8000`.
+## Production deployment (Render + Vercel)
 
-5. Mulerun should serve the app at the VM's public URL.
+The repo ships `render.yaml` for the API and `frontend/vercel.json` for the SPA.
+The frontend is hosted at `https://www.comlb29.com`; the API must be a separate
+public HTTPS origin because Vercel only serves static assets.
+
+### 1. Backend on Render
+
+Either apply the blueprint (`New > Blueprint`, point at the repo) or create a Web
+Service manually with these exact settings:
+
+| Setting | Value |
+| --- | --- |
+| Runtime | Python 3.11 |
+| Region | Oregon (or nearest) |
+| Build command | `cd backend && pip install -r requirements.txt` |
+| Start command | `cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+| Health check path | `/api/health` |
+
+Environment variables (Render dashboard > Environment):
+
+| Variable | Example / notes |
+| --- | --- |
+| `DATABASE_URL` | `postgresql+asyncpg://USER:PASSWORD@HOST/DB?ssl=require` (Neon/Supabase; plain Postgres also works) |
+| `SEC_USER_AGENT` | `COMLB Research you@example.com` — SEC requires a real contact |
+| `ENVIRONMENT` | `production` |
+| `PREFETCH_ENABLED` | `false` (the S&P 500 prefetch is slow and not needed on a free instance) |
+| `WATCHER_ENABLED` | `false` on the web service; run the watcher as a cron job (below) |
+| `FRONTEND_BASE_URL` | `https://www.comlb29.com` |
+| `API_BASE_URL` | `https://sec-analyst-api.onrender.com` (your Render URL) |
+| `FRONTEND_ORIGINS` | `https://www.comlb29.com,https://comlb29.com` |
+| `SESSION_SECRET` | 48-byte random string |
+| `UNSUBSCRIBE_SECRET` | 48-byte random string |
+| `COOKIE_SECURE` | `true` |
+| `COOKIE_SAMESITE` | `none` (required for Vercel → Render cookies) |
+| `MAILER` | `smtp` or `resend` |
+| `MAIL_FROM` | verified sender, e.g. `COMLB Reports <reports@comlb29.com>` |
+| `SMTP_*` or `RESEND_API_KEY` | credentials for the chosen mailer |
+| `CHROMIUM_BIN` | optional; without Chromium the PDF falls back to a text page |
+
+Generate secrets with
+`python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+
+The app creates tables on startup (`init_db`). First boot on a fresh Render
+instance installs dependencies and may take a few minutes; the free plan sleeps
+after inactivity, so the first request can take ~30–50 s. The frontend calls
+`/api/health` on load to wake it.
+
+### 2. Frontend on Vercel
+
+The Vercel project root is `frontend/`. Build with `npm run build`, output `dist`,
+framework preset Vite. Change the production env var:
+
+```
+VITE_API_BASE = https://sec-analyst-api.onrender.com
+```
+
+Redeploy after changing it (Vite inlines the value at build time). `vercel.json`
+already rewrites unknown paths to `index.html`, so deep links such as
+`/company/AAPL/report` work on refresh.
+
+### 3. Watcher outside the web service
+
+The daily filing watcher must run in a process that stays alive, or as a
+scheduled job. Two supported options:
+
+- **Render Cron Job (paid instance recommended).** Same repo, build command
+  `cd backend && pip install -r requirements.txt`, command
+  `cd backend && python -m app.jobs.watch_filings --once --days 30`, and the same
+  environment variables as the web service (at minimum `DATABASE_URL`,
+  `SEC_USER_AGENT`, `FRONTEND_BASE_URL`, `API_BASE_URL`, secrets and mailer
+  settings). Schedule daily, e.g. `0 6 * * *` UTC.
+- **Any external scheduler** (GitHub Actions, cron on a VM) with Python 3.11:
+  install `backend/requirements.txt`, export the same env vars, then run
+  `python -m app.jobs.watch_filings --once --days 30`.
+
+Run it once manually to verify delivery:
+
+```bash
+cd backend
+MAILER=dryrun python -m app.jobs.watch_filings --once --days 365
+```
+
+Both the web service and the cron job must use the same PostgreSQL database;
+SQLite files on Render are ephemeral and not shared.
+
+### Smoke test
+
+```bash
+curl -s https://YOUR-API.onrender.com/api/health
+curl -s "https://YOUR-API.onrender.com/api/company/AAPL/peers?limit=6" | head -c 400
+```
+
+Open `https://www.comlb29.com/company/AAPL/report`, confirm the one-pager,
+"Competitive landscape" table and *Follow annual report* button.
+
+## Known limitations and licensing
+
+- **Data sources.** US fundamentals come from SEC EDGAR XBRL; quotes and some
+  ratios from Yahoo Finance via `yfinance` (unofficial); HK/CN fundamentals and
+  industry labels from AKShare (HKEX/CNINFO/Eastmoney). These sources are used
+  for personal research only. Redistribution or commercial use may require
+  separate licences; check each provider's terms before shipping to end users.
+- **Not investment advice.** Ratings (1 = Top Pick … 5 = Avoid) are COMLB's own
+  model output derived from projected total return; they are not Value Line's
+  Timeliness or Safety rankings. Projections and target ranges are estimates.
+- **Peer heuristic.** Industry grouping uses SEC SIC ranges or AKShare labels,
+  then revenue proximity. It is a convenience screen, not a GICS classification.
+  Cross-market peers are flagged and only used to fill a short local list.
+- **Partial data.** Missing statements, market caps or ratios remain blank rather
+  than estimated. Recent fiscal periods can be provisional; the payload exposes
+  `revenue_partial_period`.
+- **Caching.** Peer and report caches are in-process with a 24-hour TTL, so they
+  reset on deploy and are not shared across multiple Render instances.
+- **Free-tier behaviour.** Cold starts and AKShare/Eastmoney rate limits can make
+  the first peer request slow (several seconds) or fail; the endpoint returns
+  partial rows rather than failing the whole page.
+- **Email.** Dry-run mode writes `.eml` files and sends nothing. Real delivery
+  needs a verified sender/domain; magic links and unsubscribe URLs must use the
+  public `API_BASE_URL`.
 
 ## Data Sources & Reliability
 
-- All financial numbers come from `data.sec.gov` XBRL Company Facts API.
+- US financials come from the `data.sec.gov` XBRL Company Facts API; HK/CN
+  financials come from AKShare (HKEX/CNINFO/Eastmoney); quotes and fallback
+  ratios come from Yahoo Finance via `yfinance`.
 - Metrics are validated with Pydantic before storage/display.
-- Missing XBRL data is shown as gray/blank rather than estimated.
+- Missing data is shown as gray/blank rather than estimated, including peer
+  metrics and cross-market rows.
 - "Long-term debt" is defined as short-term debt + long-term debt/loan, per user specification.
 
 ## Notes

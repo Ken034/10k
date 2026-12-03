@@ -314,6 +314,7 @@ def build_report(
     industry: Optional[str] = None,
     website: Optional[str] = None,
     employees: Optional[int] = None,
+    sic: Optional[str] = None,
     year_is_annual: Optional[List[bool]] = None,
     extra_notes: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
@@ -637,6 +638,7 @@ def build_report(
         "name": name,
         "exchange": exchange,
         "sector": sector,
+        "sic": sic,
         "fiscal_year_end": None,
         "trading_currency": trading_currency,
         "reporting_currency": reporting_currency,
@@ -798,6 +800,7 @@ def build_us_report(
     trading_currency: Optional[str] = None,
     reporting_currency: Optional[str] = None,
     fx_to_trading: Optional[float] = None,
+    sic: Optional[str] = None,
     extra_notes: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     years = fiscal_years_from_metrics(metrics_map)
@@ -820,6 +823,7 @@ def build_us_report(
         industry=quote.get("industry"),
         website=quote.get("website"),
         employees=quote.get("employees"),
+        sic=sic,
         extra_notes=extra_notes,
     )
 

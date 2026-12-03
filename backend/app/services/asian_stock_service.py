@@ -981,10 +981,10 @@ def fetch_china_stock_akshare(ticker: str, years: int = DISPLAY_YEARS, timeout: 
 
         # Fetch income statement and balance sheet concurrently
         def fetch_income():
-            return _akshare_with_timeout(ak.stock_financial_report_sina, stock=china_code, symbol="利润表", timeout=timeout)
+            return _akshare_with_timeout(ak.stock_financial_report_sina, symbol=china_code, indicator="利润表", timeout=timeout)
 
         def fetch_balance():
-            return _akshare_with_timeout(ak.stock_financial_report_sina, stock=china_code, symbol="资产负债表", timeout=timeout)
+            return _akshare_with_timeout(ak.stock_financial_report_sina, symbol=china_code, indicator="资产负债表", timeout=timeout)
 
         print(f"Fetching AKShare financial reports for {china_code} (timeout={timeout}s)...")
         with ThreadPoolExecutor(max_workers=2) as executor:

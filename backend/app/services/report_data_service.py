@@ -89,4 +89,5 @@ async def get_report_for_ticker(session: AsyncSession, ticker: str) -> Optional[
         trading_currency=trading,
         reporting_currency=reporting,
         fx_to_trading=fx,
+        sic=company.sic,
     )
