@@ -196,6 +196,47 @@ TAGS = {
 }
 
 
+# Metrics shared by every sector template. Added with setdefault so the
+# existing per-sector lists keep priority.
+_EXTRA_TAGS: Dict[str, List[str]] = {
+    "eps_diluted": [
+        "EarningsPerShareDiluted",
+        "DilutedEarningsLossPerShare",
+        "DilutedEarningsPerShare",
+    ],
+    "dividends_per_share": [
+        "CommonStockDividendsPerShareDeclared",
+        "CommonStockDividendsPerShareCashPaid",
+        "DividendsPerShare",
+    ],
+    "dividends_paid": [
+        "PaymentsOfDividendsCommonStock",
+        "PaymentsOfDividends",
+        "DividendsCommonStockCash",
+    ],
+    "capex": [
+        "PaymentsToAcquirePropertyPlantAndEquipment",
+        "PaymentsToAcquireProductiveAssets",
+        "PaymentsToAcquirePropertyPlantAndEquipmentAndIntangibleAssets",
+        "PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities",
+    ],
+    "cfo": [
+        "NetCashProvidedByUsedInOperatingActivities",
+        "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    ],
+    "gross_profit": ["GrossProfit"],
+    "pretax_income": [
+        "IncomeLossFromContinuingOperationsBeforeIncomeTaxes",
+        "IncomeBeforeIncomeTax",
+        "ProfitLossBeforeTax",
+    ],
+}
+
+for _sector_tags in TAGS.values():
+    for _key, _tags in _EXTRA_TAGS.items():
+        _sector_tags.setdefault(_key, _tags)
+
+
 TAG_FALLBACKS: Dict[str, Dict[str, List[str]]] = {
     "loans": {
         "include": ["Loan", "FinancingReceivable", "NotesReceivable"],
@@ -529,3 +570,35 @@ async def extract_raw_metrics(facts: Dict[str, Any], sector_bucket: str, years: 
         result = trimmed
 
     return result
+
+
+def extract_latest_cover_shares(facts: Dict[str, Any]) -> Optional[float]:
+    """Latest shares outstanding from the filing cover page (dei), not weighted average.
+
+    Multi-class issuers report one fact per class; we sum the values that share the
+    newest period end. Duplicate entries for the same accession/period/value are
+    collapsed first so quarterly repetitions do not inflate the count.
+    """
+    root = facts.get("facts", {})
+    best: Optional[tuple] = None
+    for ns, tag in (
+        ("dei", "EntityCommonStockSharesOutstanding"),
+        ("us-gaap", "CommonStockSharesOutstanding"),
+    ):
+        entries = root.get(ns, {}).get(tag, {}).get("units", {}).get("shares", [])
+        by_period: Dict[str, set] = defaultdict(set)
+        for entry in entries:
+            end = entry.get("end")
+            val = entry.get("val")
+            if not end or not isinstance(val, (int, float)) or val <= 0:
+                continue
+            by_period[end].add((entry.get("accn"), float(val)))
+        if not by_period:
+            continue
+        latest_end = max(by_period)
+        values = [v for _, v in by_period[latest_end]]
+        if values:
+            total = sum(values)
+            if best is None or latest_end > best[0]:
+                best = (latest_end, total)
+    return best[1] if best else None

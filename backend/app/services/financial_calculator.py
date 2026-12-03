@@ -110,6 +110,7 @@ def build_regular_metrics(raw: Dict[str, Dict[int, Optional[float]]], years: int
     # derive it from: Income Before Tax + Interest Expense
     ebitda = {}
     operating_margin = {}
+    operating_income_series = {}
     for fy in fiscal_years:
         op_income = raw["operating_income"].get(fy)
         dna = raw["depreciation_and_amortization"].get(fy)
@@ -119,6 +120,7 @@ def build_regular_metrics(raw: Dict[str, Dict[int, Optional[float]]], years: int
             interest = raw["interest_expense"].get(fy)
             if ibt is not None and interest is not None:
                 op_income = ibt + interest
+        operating_income_series[fy] = op_income
         if op_income is not None and dna is not None:
             e = op_income + dna
         elif op_income is not None:
@@ -138,6 +140,59 @@ def build_regular_metrics(raw: Dict[str, Dict[int, Optional[float]]], years: int
             operating_margin[fy] = None
 
     metrics["operating_margin"] = operating_margin
+    metrics["operating_income"] = {
+        fy: to_millions(operating_income_series.get(fy)) for fy in fiscal_years
+    }
+
+    # Per-share figures and the cash-flow / balance items the 1-page report needs.
+    # These are stored alongside the legacy table; REGULAR_ROWS is unchanged.
+    eps_series = {}
+    for fy in fiscal_years:
+        e = raw.get("eps_diluted", {}).get(fy)
+        if e is None:
+            ni = raw.get("net_income", {}).get(fy)
+            sh = shares.get(fy)
+            if ni is not None and sh:
+                e = ni / sh
+        eps_series[fy] = round(e, 4) if e is not None else None
+    metrics["eps_diluted"] = eps_series
+
+    metrics["stockholders_equity"] = {
+        fy: to_millions(raw.get("stockholders_equity", {}).get(fy)) for fy in fiscal_years
+    }
+    metrics["total_assets"] = {
+        fy: to_millions(raw.get("assets", {}).get(fy)) for fy in fiscal_years
+    }
+    metrics["capex"] = {
+        fy: to_millions(abs(raw["capex"][fy]))
+        if raw.get("capex", {}).get(fy) is not None else None
+        for fy in fiscal_years
+    }
+    metrics["cfo"] = {
+        fy: to_millions(raw.get("cfo", {}).get(fy)) for fy in fiscal_years
+    }
+    metrics["dividends_paid"] = {
+        fy: to_millions(abs(raw["dividends_paid"][fy]))
+        if raw.get("dividends_paid", {}).get(fy) is not None else None
+        for fy in fiscal_years
+    }
+    metrics["dividends_per_share"] = {
+        fy: raw.get("dividends_per_share", {}).get(fy) for fy in fiscal_years
+    }
+    metrics["gross_profit"] = {
+        fy: to_millions(raw.get("gross_profit", {}).get(fy)) for fy in fiscal_years
+    }
+    metrics["interest_expense"] = {
+        fy: to_millions(raw.get("interest_expense", {}).get(fy)) for fy in fiscal_years
+    }
+    metrics["pretax_income"] = {
+        fy: to_millions(
+            raw.get("income_before_tax", {}).get(fy)
+            if raw.get("income_before_tax", {}).get(fy) is not None
+            else raw.get("pretax_income", {}).get(fy)
+        )
+        for fy in fiscal_years
+    }
 
     income_tax_rate = {}
     for fy in fiscal_years:
@@ -220,6 +275,56 @@ def build_banking_metrics(raw: Dict[str, Dict[int, Optional[float]]], years: int
         roe[fy] = round(safe_div(ni, equity) * 100, 1) if ni is not None and equity else None
     metrics["return_on_assets"] = roa
     metrics["return_on_equity"] = roe
+
+    # Items used by the 1-page report (not by BANKING_ROWS).
+    metrics["stockholders_equity"] = {
+        fy: to_millions(raw.get("stockholders_equity", {}).get(fy)) for fy in fiscal_years
+    }
+    bank_revenue = {}
+    for fy in fiscal_years:
+        nii = raw.get("net_interest_income", {}).get(fy)
+        nir = raw.get("noninterest_income", {}).get(fy)
+        if nii is None and nir is None:
+            bank_revenue[fy] = None
+        else:
+            bank_revenue[fy] = to_millions((nii or 0) + (nir or 0))
+    metrics["revenue"] = bank_revenue
+
+    eps_series = {}
+    for fy in fiscal_years:
+        e = raw.get("eps_diluted", {}).get(fy)
+        if e is None:
+            ni = raw.get("net_income", {}).get(fy)
+            sh = bank_shares.get(fy)
+            if ni is not None and sh:
+                e = ni / sh
+        eps_series[fy] = round(e, 4) if e is not None else None
+    metrics["eps_diluted"] = eps_series
+
+    metrics["capex"] = {
+        fy: to_millions(abs(raw["capex"][fy]))
+        if raw.get("capex", {}).get(fy) is not None else None
+        for fy in fiscal_years
+    }
+    metrics["cfo"] = {
+        fy: to_millions(raw.get("cfo", {}).get(fy)) for fy in fiscal_years
+    }
+    metrics["dividends_paid"] = {
+        fy: to_millions(abs(raw["dividends_paid"][fy]))
+        if raw.get("dividends_paid", {}).get(fy) is not None else None
+        for fy in fiscal_years
+    }
+    metrics["dividends_per_share"] = {
+        fy: raw.get("dividends_per_share", {}).get(fy) for fy in fiscal_years
+    }
+    metrics["pretax_income"] = {
+        fy: to_millions(
+            raw.get("income_before_tax", {}).get(fy)
+            if raw.get("income_before_tax", {}).get(fy) is not None
+            else raw.get("pretax_income", {}).get(fy)
+        )
+        for fy in fiscal_years
+    }
 
     return metrics
 

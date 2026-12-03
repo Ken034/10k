@@ -8,6 +8,7 @@ const api = axios.create({
 })
 
 export const fetchCompany = (ticker) => api.get(`/company/${ticker}`)
+export const fetchReport = (ticker) => api.get(`/company/${ticker}/report`)
 export const fetchRecentFilings = () => api.get('/filings/recent')
 export const searchCompanies = (query) => api.get(`/company/search?q=${encodeURIComponent(query)}`)
 
