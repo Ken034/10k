@@ -157,10 +157,9 @@ async def fetch_and_cache_company(session: AsyncSession, ticker: str) -> Optiona
     return company
 
 
-async def get_company_detail(session: AsyncSession, ticker: str) -> Optional[CompanyDetailResponse]:
+async def _ensure_company(session: AsyncSession, ticker: str) -> Optional[Company]:
     ticker = ticker.upper()
 
-    # Check cache
     result = await session.execute(select(Company).where(Company.ticker == ticker))
     company = result.scalar_one_or_none()
 
@@ -172,16 +171,36 @@ async def get_company_detail(session: AsyncSession, ticker: str) -> Optional[Com
             # Retry: another request may have inserted the same CIK concurrently
             result = await session.execute(select(Company).where(Company.ticker == ticker))
             company = result.scalar_one_or_none()
-        if company is None:
-            return None
+    return company
 
-    # Load metrics
+
+async def _load_metrics_map(
+    session: AsyncSession, company_id: int
+) -> Dict[str, Dict[int, Optional[float]]]:
     result = await session.execute(
-        select(FinancialMetric).where(FinancialMetric.company_id == company.id)
+        select(FinancialMetric).where(FinancialMetric.company_id == company_id)
     )
     metrics_map: Dict[str, Dict[int, Optional[float]]] = {}
     for m in result.scalars().all():
         metrics_map.setdefault(m.metric_name, {})[m.fiscal_year] = m.value
+    return metrics_map
+
+
+async def get_company_report_inputs(session: AsyncSession, ticker: str):
+    """Company record plus its stored metric series, for the report endpoint."""
+    company = await _ensure_company(session, ticker)
+    if company is None:
+        return None
+    metrics_map = await _load_metrics_map(session, company.id)
+    return company, metrics_map
+
+
+async def get_company_detail(session: AsyncSession, ticker: str) -> Optional[CompanyDetailResponse]:
+    company = await _ensure_company(session, ticker)
+    if company is None:
+        return None
+
+    metrics_map = await _load_metrics_map(session, company.id)
 
     # Load qualitative
     result = await session.execute(

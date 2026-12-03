@@ -131,6 +131,17 @@ def _load_cache_from_db() -> None:
                         cached_dt = datetime.utcnow()
                     age = datetime.utcnow() - cached_dt.replace(tzinfo=None)
                     if age < timedelta(days=CHINA_CACHE_TTL_DAYS):
+                        parsed = json.loads(financial_data) if financial_data else []
+                        if isinstance(parsed, dict):
+                            financial_table = parsed.get("financial_table") or []
+                            metrics = parsed.get("metrics")
+                            reporting_currency = parsed.get("reporting_currency")
+                            sector = parsed.get("sector")
+                        else:
+                            financial_table = parsed or []
+                            metrics = None
+                            reporting_currency = None
+                            sector = None
                         _china_cache[ticker] = {
                             "data": {
                                 "profile": {
@@ -139,8 +150,11 @@ def _load_cache_from_db() -> None:
                                     "exchange": exchange,
                                     "currency": currency,
                                 },
+                                "reporting_currency": reporting_currency,
+                                "sector": sector,
                                 "market_cap": market_cap,
-                                "financial_table": json.loads(financial_data) if financial_data else [],
+                                "financial_table": financial_table,
+                                "metrics": metrics,
                             },
                             "cached_at": cached_dt.replace(tzinfo=None),
                         }
@@ -158,7 +172,13 @@ def _save_cache_to_db(ticker: str, data: Dict[str, Any]) -> None:
     """Save cached stock data to database."""
     try:
         profile = data.get("profile", {})
-        financial_json = json.dumps(data.get("financial_table", []))
+        payload = {
+            "financial_table": data.get("financial_table", []),
+            "metrics": data.get("metrics"),
+            "reporting_currency": data.get("reporting_currency"),
+            "sector": data.get("sector"),
+        }
+        financial_json = json.dumps(payload)
         with _get_db_conn() as conn:
             cur = conn.cursor()
             if _is_postgres():
@@ -291,6 +311,29 @@ def get_hk_code(ticker: str) -> str:
     return code.zfill(5)
 
 
+def _fetch_hk_report(hk_code: str, indicator: str) -> pd.DataFrame:
+    """Fetch an annual HK statement, supporting both AKShare call signatures.
+
+    Newer AKShare releases use (symbol, indicator, period); older ones used
+    (stock, symbol, indicator) and returned REPORT_DATE/STD_ITEM_NAME/AMOUNT.
+    """
+    try:
+        frame = ak.stock_financial_hk_report_em(
+            symbol=hk_code, indicator=indicator, period="年度"
+        )
+    except TypeError:
+        frame = ak.stock_financial_hk_report_em(
+            stock=hk_code, symbol=indicator, indicator="年度"
+        )
+    return frame.rename(
+        columns={
+            "报告期": "REPORT_DATE",
+            "项目名称": "STD_ITEM_NAME",
+            "金额": "AMOUNT",
+        }
+    )
+
+
 def get_exchange_name(ticker: str) -> str:
     """Get exchange name for display."""
     ticker_upper = ticker.upper()
@@ -369,13 +412,23 @@ def _init_regular_metrics() -> Dict[str, Dict[int, Optional[float]]]:
         "shares_outstanding": {},
         "revenue": {},
         "operating_margin": {},
+        "operating_income": {},
         "depreciation": {},
         "income_tax_rate": {},
+        "net_profit": {},
         "net_profit_margin": {},
+        "pretax_income": {},
         "long_term_debt": {},
         "ppe": {},
         "inventory": {},
         "return_on_capital": {},
+        "stockholders_equity": {},
+        "total_assets": {},
+        "eps_diluted": {},
+        "dividends_per_share_trading": {},
+        "capex": {},
+        "cfo": {},
+        "gross_profit": {},
     }
 
 
@@ -393,6 +446,12 @@ def _init_banking_metrics() -> Dict[str, Dict[int, Optional[float]]]:
         "long_term_debt": {},
         "return_on_assets": {},
         "return_on_equity": {},
+        "stockholders_equity": {},
+        "eps_diluted": {},
+        "dividends_per_share_trading": {},
+        "capex": {},
+        "cfo": {},
+        "revenue": {},
     }
 
 
@@ -443,6 +502,7 @@ def fetch_hk_stock_akshare(ticker: str, years: int = DISPLAY_YEARS) -> Optional[
             "exchange": "HKEX",
             "currency": info.get("currency", "HKD"),
         }
+        reporting_currency = info.get("financialCurrency") or profile["currency"]
         market_cap = info.get("marketCap")
         
         # Detect if this is a financial industry company
@@ -458,7 +518,7 @@ def fetch_hk_stock_akshare(ticker: str, years: int = DISPLAY_YEARS) -> Optional[
 
         # Fetch income statement from AKShare
         try:
-            income_df = ak.stock_financial_hk_report_em(stock=hk_code, symbol='利润表', indicator='年度')
+            income_df = _fetch_hk_report(hk_code, '利润表')
             income_df['REPORT_DATE'] = pd.to_datetime(income_df['REPORT_DATE'])
             income_df['year'] = income_df['REPORT_DATE'].dt.year
             income_pivot = income_df.pivot_table(index='STD_ITEM_NAME', columns='year', values='AMOUNT', aggfunc='first')
@@ -519,17 +579,31 @@ def fetch_hk_stock_akshare(ticker: str, years: int = DISPLAY_YEARS) -> Optional[
                         val = income_pivot.loc["营业额", year]
                         metrics["revenue"][year] = _to_millions(val)
 
+                    # Gross profit (where the HK template reports it)
+                    if "毛利" in income_pivot.index:
+                        metrics["gross_profit"][year] = _to_millions(
+                            income_pivot.loc["毛利", year]
+                        )
+
                     # Net Income
                     net_income = None
                     if "股东应占溢利" in income_pivot.index:
                         net_income = _safe_float(income_pivot.loc["股东应占溢利", year])
                     elif "除税后溢利" in income_pivot.index:
                         net_income = _safe_float(income_pivot.loc["除税后溢利", year])
+                    metrics["net_profit"][year] = _to_millions(net_income)
 
                     # Operating Income for margin calculation
                     op_income = None
                     if "经营溢利" in income_pivot.index:
                         op_income = _safe_float(income_pivot.loc["经营溢利", year])
+                    metrics["operating_income"][year] = _to_millions(op_income)
+
+                    # Pretax profit
+                    if "除税前溢利" in income_pivot.index:
+                        metrics["pretax_income"][year] = _to_millions(
+                            income_pivot.loc["除税前溢利", year]
+                        )
 
                     # Revenue for margin calculation
                     revenue_val = _safe_float(income_pivot.loc["营业额", year]) if "营业额" in income_pivot.index else None
@@ -557,7 +631,7 @@ def fetch_hk_stock_akshare(ticker: str, years: int = DISPLAY_YEARS) -> Optional[
 
         # Fetch balance sheet from AKShare
         try:
-            balance_df = ak.stock_financial_hk_report_em(stock=hk_code, symbol='资产负债表', indicator='年度')
+            balance_df = _fetch_hk_report(hk_code, '资产负债表')
             balance_df['REPORT_DATE'] = pd.to_datetime(balance_df['REPORT_DATE'])
             balance_df['year'] = balance_df['REPORT_DATE'].dt.year
             balance_pivot = balance_df.pivot_table(index='STD_ITEM_NAME', columns='year', values='AMOUNT', aggfunc='first')
@@ -604,6 +678,7 @@ def fetch_hk_stock_akshare(ticker: str, years: int = DISPLAY_YEARS) -> Optional[
                             equity = _safe_float(balance_pivot.loc[eq_key, year])
                             if equity is not None:
                                 break
+                    metrics["stockholders_equity"][year] = _to_millions(equity)
                     
                     # Net income for ROA/ROE
                     net_income_val = None
@@ -621,6 +696,14 @@ def fetch_hk_stock_akshare(ticker: str, years: int = DISPLAY_YEARS) -> Optional[
                         metrics["return_on_equity"][year] = round(net_income_val / equity * 100, 2)
                 else:
                     # Regular company balance sheet metrics
+                    # Total assets (used for context and asset ratios)
+                    for ta_key in ["总资产", "资产总计"]:
+                        if ta_key in balance_pivot.index:
+                            metrics["total_assets"][year] = _to_millions(
+                                balance_pivot.loc[ta_key, year]
+                            )
+                            break
+
                     # PPE
                     if "固定资产" in balance_pivot.index:
                         metrics["ppe"][year] = _to_millions(balance_pivot.loc["固定资产", year])
@@ -647,6 +730,7 @@ def fetch_hk_stock_akshare(ticker: str, years: int = DISPLAY_YEARS) -> Optional[
                             equity = _safe_float(balance_pivot.loc[eq_key, year])
                             if equity is not None:
                                 break
+                    metrics["stockholders_equity"][year] = _to_millions(equity)
 
                     # Calculate return on capital
                     net_income_val = None
@@ -664,7 +748,7 @@ def fetch_hk_stock_akshare(ticker: str, years: int = DISPLAY_YEARS) -> Optional[
         # Fetch cash flow from AKShare for depreciation (only for non-financial)
         if not is_financial:
             try:
-                cf_df = ak.stock_financial_hk_report_em(stock=hk_code, symbol='现金流量表', indicator='年度')
+                cf_df = _fetch_hk_report(hk_code, '现金流量表')
                 cf_df['REPORT_DATE'] = pd.to_datetime(cf_df['REPORT_DATE'])
                 cf_df['year'] = cf_df['REPORT_DATE'].dt.year
                 cf_pivot = cf_df.pivot_table(index='STD_ITEM_NAME', columns='year', values='AMOUNT', aggfunc='first')
@@ -672,6 +756,22 @@ def fetch_hk_stock_akshare(ticker: str, years: int = DISPLAY_YEARS) -> Optional[
                 for year in metrics["revenue"].keys():
                     if "加:折旧及摊销" in cf_pivot.index:
                         metrics["depreciation"][year] = _to_millions(cf_pivot.loc["加:折旧及摊销", year])
+
+                # Operating cash flow / capex when the Eastmoney template exposes them.
+                for year in metrics["revenue"].keys():
+                    for cfo_key in ["经营活动产生的现金净额", "经营活动所得现金净额", "经营业务现金净额"]:
+                        if cfo_key in cf_pivot.index:
+                            metrics["cfo"][year] = _to_millions(cf_pivot.loc[cfo_key, year])
+                            break
+                    for capex_key in [
+                        "购建固定资产、无形资产和其他长期资产支付的现金",
+                        "购买物业、厂房及设备",
+                        "购置物业、厂房及设备",
+                    ]:
+                        if capex_key in cf_pivot.index:
+                            val = _safe_float(cf_pivot.loc[capex_key, year])
+                            metrics["capex"][year] = _to_millions(abs(val)) if val is not None else None
+                            break
 
             except Exception as e:
                 print(f"HK cashflow fetch error: {e}")
@@ -687,6 +787,57 @@ def fetch_hk_stock_akshare(ticker: str, years: int = DISPLAY_YEARS) -> Optional[
                         shares = income_yf.loc["Diluted Average Shares", date]
                         if shares and shares > 0:
                             metrics["shares_outstanding"][year] = round(shares / 1_000_000, 2)
+            # EPS reported in the financial (reporting) currency.
+            if income_yf is not None:
+                for eps_key in ["Diluted EPS", "Basic EPS"]:
+                    if eps_key in income_yf.index:
+                        for date in income_yf.columns:
+                            year = date.year
+                            if year in metrics[primary_metric]:
+                                eps = _safe_float(income_yf.loc[eps_key, date])
+                                if eps is not None:
+                                    metrics["eps_diluted"][year] = round(eps, 4)
+                        break
+        except Exception:
+            pass
+
+        # Cash-flow extras (operating cash flow / capex) from yfinance.
+        try:
+            cashflow_yf = stock.cashflow
+            if cashflow_yf is not None:
+                for year in metrics[primary_metric].keys():
+                    for date in cashflow_yf.columns:
+                        if date.year != year:
+                            continue
+                        for key in ["Operating Cash Flow", "Total Cash From Operating Activities"]:
+                            if key in cashflow_yf.index:
+                                val = _safe_float(cashflow_yf.loc[key, date])
+                                if val is not None:
+                                    metrics["cfo"][year] = _to_millions(val)
+                                break
+                        for key in ["Capital Expenditure", "Purchase Of PPE"]:
+                            if key in cashflow_yf.index:
+                                val = _safe_float(cashflow_yf.loc[key, date])
+                                if val is not None:
+                                    metrics["capex"][year] = _to_millions(abs(val))
+                                break
+                        break
+        except Exception:
+            pass
+
+        # Dividends per share by calendar year, in the trading currency.
+        try:
+            dividends = stock.dividends
+            if dividends is not None and len(dividends) > 0:
+                for stamp, value in dividends.items():
+                    try:
+                        year = int(stamp.year)
+                        amount = float(value)
+                    except Exception:
+                        continue
+                    if amount > 0 and year in metrics[primary_metric]:
+                        current = metrics["dividends_per_share_trading"].get(year) or 0.0
+                        metrics["dividends_per_share_trading"][year] = round(current + amount, 6)
         except Exception:
             pass
 
@@ -712,8 +863,11 @@ def fetch_hk_stock_akshare(ticker: str, years: int = DISPLAY_YEARS) -> Optional[
 
         result = {
             "profile": profile,
+            "reporting_currency": reporting_currency,
+            "sector": "bank" if is_financial else "industrial",
             "market_cap": market_cap,
             "financial_table": financial_table,
+            "metrics": metrics,
         }
 
         # Cache the result
@@ -817,6 +971,7 @@ def fetch_china_stock_akshare(ticker: str, years: int = DISPLAY_YEARS, timeout: 
             "exchange": get_exchange_name(ticker),
             "currency": info.get("currency", "CNY"),
         }
+        reporting_currency = info.get("financialCurrency") or profile["currency"]
         market_cap = info.get("marketCap")
         
         # Detect if this is a financial industry company
@@ -826,10 +981,10 @@ def fetch_china_stock_akshare(ticker: str, years: int = DISPLAY_YEARS, timeout: 
 
         # Fetch income statement and balance sheet concurrently
         def fetch_income():
-            return _akshare_with_timeout(ak.stock_financial_report_sina, stock=china_code, symbol="利润表", timeout=timeout)
+            return _akshare_with_timeout(ak.stock_financial_report_sina, symbol=china_code, indicator="利润表", timeout=timeout)
 
         def fetch_balance():
-            return _akshare_with_timeout(ak.stock_financial_report_sina, stock=china_code, symbol="资产负债表", timeout=timeout)
+            return _akshare_with_timeout(ak.stock_financial_report_sina, symbol=china_code, indicator="资产负债表", timeout=timeout)
 
         print(f"Fetching AKShare financial reports for {china_code} (timeout={timeout}s)...")
         with ThreadPoolExecutor(max_workers=2) as executor:
@@ -880,7 +1035,12 @@ def fetch_china_stock_akshare(ticker: str, years: int = DISPLAY_YEARS, timeout: 
                         # Net Profit
                         net_income = _safe_float(row.get('净利润'))
                         metrics["net_profit"][year] = _to_millions(net_income)
-                        
+
+                        # Pretax profit (Sina: 利润总额)
+                        metrics["pretax_income"][year] = _to_millions(
+                            _safe_float(row.get('利润总额'))
+                        )
+
                         # Loan Loss Provision
                         llp = _safe_float(row.get('资产减值损失'))
                         if llp is None:
@@ -893,17 +1053,20 @@ def fetch_china_stock_akshare(ticker: str, years: int = DISPLAY_YEARS, timeout: 
 
                         # Operating margin
                         op_profit = _safe_float(row.get('营业利润'))
+                        metrics["operating_income"][year] = _to_millions(op_profit)
                         if rev and op_profit and rev > 0:
                             metrics["operating_margin"][year] = round(op_profit / rev * 100, 2)
 
                         # Income tax rate
                         tax = _safe_float(row.get('所得税费用'))
                         profit_before_tax = _safe_float(row.get('利润总额'))
+                        metrics["pretax_income"][year] = _to_millions(profit_before_tax)
                         if tax is not None and profit_before_tax and profit_before_tax > 0:
                             metrics["income_tax_rate"][year] = round(tax / profit_before_tax * 100, 2)
 
-                        # Net profit margin
+                        # Net profit
                         net_income = _safe_float(row.get('净利润'))
+                        metrics["net_profit"][year] = _to_millions(net_income)
                         if rev and net_income and rev > 0:
                             metrics["net_profit_margin"][year] = round(net_income / rev * 100, 2)
             except Exception as e:
@@ -958,6 +1121,7 @@ def fetch_china_stock_akshare(ticker: str, years: int = DISPLAY_YEARS, timeout: 
                             equity = _safe_float(row.get('所有者权益(或股东权益)合计'))
                         if equity is None:
                             equity = _safe_float(row.get('归属于母公司股东权益合计'))
+                        metrics["stockholders_equity"][year] = _to_millions(equity)
                         
                         # Net income for ROA/ROE
                         net_income_val = metrics["net_profit"].get(year)
@@ -973,6 +1137,11 @@ def fetch_china_stock_akshare(ticker: str, years: int = DISPLAY_YEARS, timeout: 
                             metrics["return_on_equity"][year] = round(net_income_val / equity * 100, 2)
                     else:
                         # Regular company balance sheet metrics
+                        # Total assets
+                        metrics["total_assets"][year] = _to_millions(
+                            _safe_float(row.get('资产总计'))
+                        )
+
                         # PPE (Net)
                         ppe = _safe_float(row.get('固定资产净额'))
                         metrics["ppe"][year] = _to_millions(ppe)
@@ -993,6 +1162,7 @@ def fetch_china_stock_akshare(ticker: str, years: int = DISPLAY_YEARS, timeout: 
                         equity = _safe_float(row.get('所有者权益(或股东权益)合计'))
                         if equity is None:
                             equity = _safe_float(row.get('归属于母公司股东权益合计'))
+                        metrics["stockholders_equity"][year] = _to_millions(equity)
                         
                         # Get net income from income statement for this year
                         net_income_val = None
@@ -1020,6 +1190,54 @@ def fetch_china_stock_akshare(ticker: str, years: int = DISPLAY_YEARS, timeout: 
                         shares = income_yf.loc["Diluted Average Shares", date]
                         if shares and shares > 0:
                             metrics["shares_outstanding"][year] = round(shares / 1_000_000, 2)
+            if income_yf is not None:
+                for eps_key in ["Diluted EPS", "Basic EPS"]:
+                    if eps_key in income_yf.index:
+                        for date in income_yf.columns:
+                            year = date.year
+                            if year in metrics[primary_metric]:
+                                eps = _safe_float(income_yf.loc[eps_key, date])
+                                if eps is not None:
+                                    metrics["eps_diluted"][year] = round(eps, 4)
+                        break
+        except Exception:
+            pass
+
+        try:
+            cashflow_yf = stock.cashflow
+            if cashflow_yf is not None:
+                for year in metrics[primary_metric].keys():
+                    for date in cashflow_yf.columns:
+                        if date.year != year:
+                            continue
+                        for key in ["Operating Cash Flow", "Total Cash From Operating Activities"]:
+                            if key in cashflow_yf.index:
+                                val = _safe_float(cashflow_yf.loc[key, date])
+                                if val is not None:
+                                    metrics["cfo"][year] = _to_millions(val)
+                                break
+                        for key in ["Capital Expenditure", "Purchase Of PPE"]:
+                            if key in cashflow_yf.index:
+                                val = _safe_float(cashflow_yf.loc[key, date])
+                                if val is not None:
+                                    metrics["capex"][year] = _to_millions(abs(val))
+                                break
+                        break
+        except Exception:
+            pass
+
+        try:
+            dividends = stock.dividends
+            if dividends is not None and len(dividends) > 0:
+                for stamp, value in dividends.items():
+                    try:
+                        year = int(stamp.year)
+                        amount = float(value)
+                    except Exception:
+                        continue
+                    if amount > 0 and year in metrics[primary_metric]:
+                        current = metrics["dividends_per_share_trading"].get(year) or 0.0
+                        metrics["dividends_per_share_trading"][year] = round(current + amount, 6)
         except Exception:
             pass
 
@@ -1045,8 +1263,11 @@ def fetch_china_stock_akshare(ticker: str, years: int = DISPLAY_YEARS, timeout: 
 
         result = {
             "profile": profile,
+            "reporting_currency": reporting_currency,
+            "sector": "bank" if is_financial else "industrial",
             "market_cap": market_cap,
             "financial_table": financial_table,
+            "metrics": metrics,
         }
 
         # Cache the result
@@ -1083,8 +1304,9 @@ def fetch_china_stock_yfinance(ticker: str, years: int = DISPLAY_YEARS) -> Optio
             "exchange": get_exchange_name(ticker),
             "currency": info.get("currency", "CNY"),
         }
+        reporting_currency = info.get("financialCurrency") or profile["currency"]
         market_cap = info.get("marketCap")
-        
+
         # Detect if this is a financial industry company
         is_financial = is_financial_industry(profile["name"], info)
 
@@ -1166,18 +1388,31 @@ def fetch_china_stock_yfinance(ticker: str, years: int = DISPLAY_YEARS) -> Optio
                 if "Operating Income" in income.index and metrics["revenue"].get(year):
                     op_income = _safe_float(income.loc["Operating Income", date])
                     if op_income and metrics["revenue"][year]:
+                        metrics["operating_income"][year] = _to_millions(op_income)
                         metrics["operating_margin"][year] = round(op_income / (metrics["revenue"][year] * 1_000_000) * 100, 2)
 
                 # Income tax rate
                 tax_expense = _safe_float(income.loc["Tax Provision", date]) if "Tax Provision" in income.index else None
                 pretax = _safe_float(income.loc["Pretax Income", date]) if "Pretax Income" in income.index else None
+                if pretax is not None:
+                    metrics["pretax_income"][year] = _to_millions(pretax)
                 if tax_expense and pretax and pretax > 0:
                     metrics["income_tax_rate"][year] = round(tax_expense / pretax * 100, 2)
 
                 # Net profit margin
                 net_income = _safe_float(income.loc["Net Income", date]) if "Net Income" in income.index else None
+                if net_income is not None:
+                    metrics["net_profit"][year] = _to_millions(net_income)
                 if net_income and metrics["revenue"].get(year):
                     metrics["net_profit_margin"][year] = round(net_income / (metrics["revenue"][year] * 1_000_000) * 100, 2)
+
+                # Reported EPS in the financial (reporting) currency.
+                for eps_key in ["Diluted EPS", "Basic EPS"]:
+                    if eps_key in income.index:
+                        eps = _safe_float(income.loc[eps_key, date])
+                        if eps is not None:
+                            metrics["eps_diluted"][year] = round(eps, 4)
+                        break
 
                 # Shares outstanding
                 if "Diluted Average Shares" in income.index:
@@ -1246,6 +1481,20 @@ def fetch_china_stock_yfinance(ticker: str, years: int = DISPLAY_YEARS) -> Optio
                         metrics["return_on_equity"][year] = round(net_income_val / equity * 100, 2)
                 else:
                     # Regular company balance sheet metrics
+                    # Total assets
+                    if "Total Assets" in balance.index:
+                        ta = _safe_float(balance.loc["Total Assets", date])
+                        if ta:
+                            metrics["total_assets"][year] = _to_millions(ta)
+
+                    # Shareholders' equity
+                    for eq_key in ["Total Equity", "Stockholders Equity", "Common Stock Equity"]:
+                        if eq_key in balance.index:
+                            equity = _safe_float(balance.loc[eq_key, date])
+                            if equity:
+                                metrics["stockholders_equity"][year] = _to_millions(equity)
+                                break
+
                     # PPE
                     for key in ["Net PPE", "Property Plant And Equipment Net"]:
                         if key in balance.index:
@@ -1280,6 +1529,18 @@ def fetch_china_stock_yfinance(ticker: str, years: int = DISPLAY_YEARS) -> Optio
                         if dep:
                             metrics["depreciation"][year] = _to_millions(dep)
                             break
+                for key in ["Operating Cash Flow", "Total Cash From Operating Activities"]:
+                    if key in cashflow.index:
+                        val = _safe_float(cashflow.loc[key, date])
+                        if val is not None:
+                            metrics["cfo"][year] = _to_millions(val)
+                        break
+                for key in ["Capital Expenditure", "Purchase Of PPE"]:
+                    if key in cashflow.index:
+                        val = _safe_float(cashflow.loc[key, date])
+                        if val is not None:
+                            metrics["capex"][year] = _to_millions(abs(val))
+                        break
 
         # Calculate return on capital (only for non-financial)
         if not is_financial:
@@ -1301,6 +1562,22 @@ def fetch_china_stock_yfinance(ticker: str, years: int = DISPLAY_YEARS) -> Optio
                     if equity and (equity + max(ltd_val or 0, 0)) > 0:
                         metrics["return_on_capital"][year] = round(net_income_val / (equity + max(ltd_val or 0, 0)) * 100, 2)
 
+        # Dividends per share by calendar year, in the trading currency.
+        try:
+            dividends = stock.dividends
+            if dividends is not None and len(dividends) > 0:
+                for stamp, value in dividends.items():
+                    try:
+                        year = int(stamp.year)
+                        amount = float(value)
+                    except Exception:
+                        continue
+                    if amount > 0 and year in metrics[primary_metric]:
+                        current = metrics["dividends_per_share_trading"].get(year) or 0.0
+                        metrics["dividends_per_share_trading"][year] = round(current + amount, 6)
+        except Exception:
+            pass
+
         # Pad missing years
         all_years = sorted(metrics[primary_metric].keys())
         for metric_key in metrics:
@@ -1314,8 +1591,11 @@ def fetch_china_stock_yfinance(ticker: str, years: int = DISPLAY_YEARS) -> Optio
 
         return {
             "profile": profile,
+            "reporting_currency": reporting_currency,
+            "sector": "bank" if is_financial else "industrial",
             "market_cap": market_cap,
             "financial_table": financial_table,
+            "metrics": metrics,
         }
 
     except Exception as e:

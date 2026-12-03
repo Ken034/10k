@@ -9,6 +9,8 @@ from app.models.pydantic_models import CompanyDetailResponse, CompanyProfile, Fi
 from app.services.company_service import get_company_detail
 from app.services.sec_client import search_companies
 from app.services.asian_stock_service import is_asian_ticker, fetch_asian_stock, search_asian_companies
+from app.services.report_data_service import get_report_for_ticker
+from app.services.peer_service import get_peers
 
 router = APIRouter(prefix="/api/company", tags=["company"])
 
@@ -101,3 +103,33 @@ async def read_company(ticker: str, db: AsyncSession = Depends(get_db)):
             detail=f"No public financial data available for '{ticker.upper()}'. This may be a private company or one that doesn't file 10-K/20-F reports with the SEC."
         )
     return detail
+
+
+@router.get("/{ticker}/peers")
+async def read_company_peers(
+    ticker: str,
+    limit: int = Query(6, ge=4, le=8, description="Number of peers (subject excluded)"),
+    extra: Optional[str] = Query(None, description="Comma-separated tickers added for this view"),
+    db: AsyncSession = Depends(get_db),
+):
+    """Compact peer comparison set for the report page."""
+    peers = await get_peers(db, ticker, limit=limit, extra=extra)
+    if peers is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No financial statements available for '{ticker.upper()}'.",
+        )
+    return peers
+
+
+@router.get("/{ticker}/report")
+async def read_company_report(ticker: str, db: AsyncSession = Depends(get_db)):
+    """Compact 1-page equity report payload (meta/quote/history/growth/valuation)."""
+    report = await get_report_for_ticker(db, ticker)
+    if report is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No financial statements available for '{ticker.upper()}'. "
+            "Check the ticker format (e.g., 0700.HK for Tencent, 600519.SS for Moutai).",
+        )
+    return report

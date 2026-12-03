@@ -35,10 +35,47 @@ async def prefetch_popular_tickers():
 
 
 scheduler = AsyncIOScheduler()
+_scheduler_started = False
+
+
+async def watch_filings_job():
+    from app.jobs.watch_filings import run_once
+
+    try:
+        result = await run_once()
+        summary = result.get("notifications") or {}
+        print(
+            "Filing watcher complete: "
+            f"{len(result.get('new_filings') or [])} new filing(s), "
+            f"{summary.get('emails', 0)} email(s), "
+            f"{summary.get('failed', 0)} failure(s)"
+        )
+    except Exception as e:
+        print(f"Filing watcher failed: {e}")
 
 
 def start_scheduler():
-    if not settings.prefetch_enabled:
+    global _scheduler_started
+    if _scheduler_started:
         return
-    scheduler.add_job(prefetch_popular_tickers, CronTrigger(hour=4, minute=0), id="prefetch", replace_existing=True)
+    scheduled = False
+    if settings.prefetch_enabled:
+        scheduler.add_job(
+            prefetch_popular_tickers,
+            CronTrigger(hour=4, minute=0),
+            id="prefetch",
+            replace_existing=True,
+        )
+        scheduled = True
+    if settings.watcher_enabled:
+        scheduler.add_job(
+            watch_filings_job,
+            CronTrigger(hour=settings.watcher_hour, minute=0),
+            id="watch_filings",
+            replace_existing=True,
+        )
+        scheduled = True
+    if not scheduled:
+        return
     scheduler.start()
+    _scheduler_started = True
