@@ -223,9 +223,11 @@ def test_tencent_cross_currency(tencent_data):
     assert report["meta"]["trading_currency"] == "HKD"
     assert report["meta"]["reporting_currency"] == "CNY"
     assert report["meta"]["fx_to_trading"] == pytest.approx(1.08)
-    # Price stays in HKD, but the P/E must use the CNY-converted price.
+    # Price stays in HKD. The quote's trailing EPS is in the trading currency
+    # too, so both sides convert and the multiple is currency-invariant; the
+    # reporting-currency conversion is exercised by the statement-EPS path.
     assert report["quote"]["price"] == 350.0
-    assert report["valuation"]["pe"] == pytest.approx((350.0 / 1.08) / 20.0, rel=1e-2)
+    assert report["valuation"]["pe"] == pytest.approx(350.0 / 20.0, rel=1e-2)
     assert report["quote"]["pb"] is not None
     assert any("FX used" in note and "CNY" in note and "HKD" in note for note in report["footnotes"])
 
@@ -327,7 +329,9 @@ def test_missing_quote_is_partial(tencent_data):
     )
     assert report["meta"]["partial"] is True
     assert "price" in report["missing_fields"]
-    assert "market_cap" in report["missing_fields"]
+    # Market cap survives a failed quote: it falls back to the latest statement
+    # share count, so only price-dependent fields are reported missing.
+    assert "market_cap" not in report["missing_fields"]
     assert report["history"]["fiscal_years"]
 
 
