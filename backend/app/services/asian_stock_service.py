@@ -15,8 +15,11 @@ import threading
 # Timeout for AKShare API calls (seconds)
 AKSHARE_TIMEOUT = 90
 
-# Database-backed persistent cache for China/HK stock financial data
-CHINA_CACHE_TTL_DAYS = 3
+# Database-backed persistent cache for China/HK stock financial data.
+# Long TTL because production cannot refetch: Render's egress IP is rejected by
+# Yahoo and gets nothing from AKShare/Sina, so rows are refreshed by
+# scripts/repopulate_asian_cache.py from a host where those sources work.
+CHINA_CACHE_TTL_DAYS = int(os.getenv("CHINA_CACHE_TTL_DAYS", "30"))
 _china_cache: Dict[str, Dict[str, Any]] = {}
 _china_cache_lock = threading.Lock()
 
