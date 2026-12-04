@@ -143,6 +143,15 @@ def _entry_from_row(row):
         metrics = None
         reporting_currency = None
         sector = None
+    # Legacy rows were written with whatever yfinance reported as
+    # financialCurrency (HSBC came back as USD). Normalize to the market's
+    # reporting currency so stale cache entries still produce sane multiples.
+    if reporting_currency not in ("CNY", "HKD"):
+        upper = ticker.upper()
+        if upper.endswith(".HK"):
+            reporting_currency = "HKD"
+        elif upper.endswith((".SS", ".SZ", ".SH")):
+            reporting_currency = "CNY"
     data = {
         "profile": {
             "name": name,

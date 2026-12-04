@@ -378,9 +378,17 @@ def build_report(
 
     per_share = {"eps": [], "dps": [], "bvps": [], "sales_ps": [], "cfps": []}
     shares_abs: List[Optional[float]] = []
+    # Legacy cached rows can lack statement share counts entirely. Fall back to
+    # the current count implied by market cap / price so EPS and ratios still work.
+    estimated_shares = None
+    if not any(_f(v) is not None for v in shares_m):
+        fallback_price = _f(quote.get("price"))
+        fallback_mcap = _f(quote.get("market_cap"))
+        if fallback_price and fallback_price > 0 and fallback_mcap and fallback_mcap > 0:
+            estimated_shares = fallback_mcap / fallback_price
     for i in range(n):
         sh = _f(shares_m[i])
-        sh_abs = sh * 1_000_000 if sh is not None and sh > 0 else None
+        sh_abs = sh * 1_000_000 if sh is not None and sh > 0 else estimated_shares
         shares_abs.append(sh_abs)
 
         e = _f(eps[i])
@@ -632,6 +640,11 @@ def build_report(
             )
     else:
         footnotes.append(f"All figures in {reporting_currency}.")
+    if estimated_shares is not None:
+        footnotes.append(
+            "Statement share counts were unavailable; per-share history uses the current share count "
+            "implied by market cap divided by price."
+        )
     if sector != "industrial":
         footnotes.append("Financial-sector template: assets, loans and net interest income replace industrial revenue lines where available.")
     footnotes.extend(projection["notes"])
