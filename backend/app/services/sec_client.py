@@ -111,6 +111,20 @@ async def search_companies(query: str, limit: int = 10) -> List[Dict[str, str]]:
         return (1, item["name"].lower())
 
     results.sort(key=sort_key)
+
+    # company_tickers.json sometimes maps a ticker to a shell entity (XOM ->
+    # CIK 2115436). Repair exact ticker hits so search shows the real filer.
+    if results and results[0]["ticker"] == query.upper():
+        try:
+            resolved = await resolve_ticker(query.upper())
+        except Exception:
+            resolved = None
+        if resolved and resolved.get("cik") != results[0]["cik"]:
+            results[0] = {
+                "ticker": query.upper(),
+                "name": resolved.get("name") or results[0]["name"],
+                "cik": resolved["cik"],
+            }
     return results[:limit]
 
 

@@ -451,11 +451,23 @@ def build_report(
     # ---- valuation ------------------------------------------------------- #
     price_trade = _f(quote.get("price"))
     mc_trade = _f(quote.get("market_cap"))
+    shares_current = _f(quote.get("shares_outstanding"))
+    if shares_current is None and shares_abs and shares_abs[-1]:
+        shares_current = shares_abs[-1]
+    if mc_trade is None and price_trade is not None and shares_current:
+        mc_trade = price_trade * shares_current
     mc_rep = to_reporting(mc_trade)
     price_rep = to_reporting(price_trade)
-    shares_current = _f(quote.get("shares_outstanding"))
     latest_eps = per_share["eps"][-1] if n else None
-    eps_ttm = _f(quote.get("trailing_eps")) or latest_eps
+    eps_ttm = latest_eps
+    quote_eps = _f(quote.get("trailing_eps"))
+    if quote_eps is not None:
+        # Yahoo reports trailing EPS in the trading currency; convert it before
+        # comparing with a reporting-currency price.
+        if same_currency:
+            eps_ttm = quote_eps
+        elif fx_to_trading:
+            eps_ttm = quote_eps / fx_to_trading
     ni_latest = _f(net_income[-1]) if n else None
     rev_latest = _f(revenue[-1]) if n else None
     eq_latest = _f(equity[-1]) if n else None
@@ -841,6 +853,10 @@ def build_asia_report(
     years = fiscal_years_from_metrics(metrics_map)
     series = series_from_metrics(metrics_map, years)
 
+    merged_quote = dict(quote)
+    if not merged_quote.get("market_cap") and data.get("market_cap"):
+        merged_quote["market_cap"] = data["market_cap"]
+
     trading = (profile.get("currency") or quote.get("trading_currency") or "HKD").upper()
     reporting = (data.get("reporting_currency") or quote.get("reporting_currency") or trading).upper()
     extra = list(extra_notes or [])
@@ -858,7 +874,7 @@ def build_asia_report(
         source="AKShare/Eastmoney + Yahoo Finance; quote from Yahoo Finance",
         fiscal_years=years,
         series=series,
-        quote=quote,
+        quote=merged_quote,
         trading_currency=trading,
         reporting_currency=reporting,
         fx_to_trading=fx_to_trading if reporting != trading else 1.0,

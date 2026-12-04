@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
 _QUOTE_TTL = 15 * 60
+_QUOTE_FAILURE_TTL = 60
 _DIVIDEND_TTL = 60 * 60
 
 _quote_cache: Dict[str, tuple] = {}
@@ -85,6 +86,34 @@ def _num(value: Any) -> Optional[float]:
     return v
 
 
+def _history_snapshot(stock: Any) -> Dict[str, Any]:
+    """Fallback quote fields from daily prices when the info payload is partial."""
+    out: Dict[str, Any] = {}
+    try:
+        hist = stock.history(period="1y", auto_adjust=False)
+    except Exception:
+        return out
+    if hist is None or len(hist) == 0 or "Close" not in hist:
+        return out
+    closes = hist["Close"].dropna()
+    if len(closes) == 0:
+        return out
+    try:
+        out["price"] = float(closes.iloc[-1])
+        if len(closes) >= 2:
+            out["previous_close"] = float(closes.iloc[-2])
+        out["week52_high"] = float(closes.max())
+        out["week52_low"] = float(closes.min())
+    except Exception:
+        pass
+    try:
+        meta = stock.history_metadata or {}
+        out["trading_currency"] = meta.get("currency")
+    except Exception:
+        pass
+    return out
+
+
 def _fetch_quote(ticker: str) -> Dict[str, Any]:
     symbol = _yahoo_symbol(ticker)
     result: Dict[str, Any] = {
@@ -119,9 +148,10 @@ def _fetch_quote(ticker: str) -> Dict[str, Any]:
         import yfinance as yf
 
         stock = yf.Ticker(symbol)
-        info = stock.info or {}
-        if not info:
-            raise RuntimeError("empty quote response")
+        try:
+            info = stock.info or {}
+        except Exception:
+            info = {}
         fast = getattr(stock, "fast_info", None)
 
         price = _num(info.get("currentPrice")) or _num(info.get("regularMarketPrice"))
@@ -144,6 +174,14 @@ def _fetch_quote(ticker: str) -> Dict[str, Any]:
             except Exception:
                 shares = None
 
+        history: Dict[str, Any] = {}
+        if price is None or not info.get("fiftyTwoWeekHigh") or not info.get("currency"):
+            history = _history_snapshot(stock)
+            if price is None:
+                price = _num(history.get("price"))
+            if previous is None:
+                previous = _num(history.get("previous_close"))
+
         market_cap = _num(info.get("marketCap"))
         if market_cap is None and price is not None and shares:
             market_cap = price * shares
@@ -161,9 +199,11 @@ def _fetch_quote(ticker: str) -> Dict[str, Any]:
                 or _num(info.get("trailingAnnualDividendRate")),
                 "dividend_yield": _pct(info.get("dividendYield")),
                 "beta": _num(info.get("beta")),
-                "week52_high": _num(info.get("fiftyTwoWeekHigh")),
-                "week52_low": _num(info.get("fiftyTwoWeekLow")),
-                "trading_currency": info.get("currency"),
+                "week52_high": _num(info.get("fiftyTwoWeekHigh"))
+                or _num(history.get("week52_high")),
+                "week52_low": _num(info.get("fiftyTwoWeekLow"))
+                or _num(history.get("week52_low")),
+                "trading_currency": info.get("currency") or history.get("trading_currency"),
                 "reporting_currency": info.get("financialCurrency"),
                 "name": info.get("longName") or info.get("shortName"),
                 "business_summary": info.get("longBusinessSummary"),
@@ -179,6 +219,8 @@ def _fetch_quote(ticker: str) -> Dict[str, Any]:
         )
         if result["dividend_yield"] is None and result["dividend_rate"] and price:
             result["dividend_yield"] = result["dividend_rate"] / price
+        if not result["ok"]:
+            result["error"] = "empty quote response" if not info else "no price data"
     except Exception as exc:  # noqa: BLE001 - network/library errors are expected
         result["error"] = f"{type(exc).__name__}: {exc}"
     return result
@@ -187,9 +229,13 @@ def _fetch_quote(ticker: str) -> Dict[str, Any]:
 def get_quote(ticker: str, timeout: float = 20.0) -> Dict[str, Any]:
     """Return a cached quote dict. Never raises."""
     symbol = _yahoo_symbol(ticker)
-    cached = _cache_get(_quote_cache, symbol, _QUOTE_TTL)
-    if cached is not None:
-        return cached
+    with _cache_lock:
+        item = _quote_cache.get(symbol)
+    if item is not None:
+        age = time.time() - item[0]
+        ttl = _QUOTE_TTL if item[1].get("ok") else _QUOTE_FAILURE_TTL
+        if age < ttl:
+            return item[1]
     data = _with_timeout(lambda: _fetch_quote(symbol), timeout)
     if data is None:
         data = {

@@ -9,7 +9,12 @@ from app.database import get_db
 from app.models.pydantic_models import CompanyDetailResponse, CompanyProfile, FinancialRow, YearlyValue, QualitativeSection
 from app.services.company_service import get_company_detail
 from app.services.sec_client import search_companies
-from app.services.asian_stock_service import is_asian_ticker, fetch_asian_stock, search_asian_companies
+from app.services.asian_stock_service import (
+    fetch_asian_stock,
+    is_asian_ticker,
+    is_exact_asian_match,
+    search_asian_companies,
+)
 from app.services.report_data_service import get_report_for_ticker
 from app.services.peer_service import get_peers
 
@@ -39,7 +44,6 @@ class AsianCompanyResponse(BaseModel):
 async def search_company(q: str = Query(..., min_length=1, description="Search query")):
     """Search companies by name or ticker - includes SEC, HK, and China stocks."""
     results = []
-
     # Each provider is searched independently: one market's source being down or slow
     # must not take the others' results with it, so a failure yields fewer matches
     # rather than a 500 for a query that never needed that source.
@@ -54,9 +58,15 @@ async def search_company(q: str = Query(..., min_length=1, description="Search q
             results.extend(sec_results)
 
     try:
-        results.extend(search_asian_companies(q, limit=5))
+        asian_results = search_asian_companies(q, limit=5)
     except Exception:
         logger.exception("Asian company search failed for query")
+    else:
+        # An exact HK/CN ticker, name or alias outranks unrelated SEC name matches.
+        if asian_results and is_exact_asian_match(q):
+            results = asian_results + results
+        else:
+            results.extend(asian_results)
 
     return {"results": results[:15]}
 

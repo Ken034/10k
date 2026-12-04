@@ -7,19 +7,26 @@ import json
 import psycopg
 import psycopg.rows
 import gc
+import time
 from typing import Optional, Dict, Any, List
 from datetime import datetime, timedelta
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
 import threading
 
+from app.services.peer_universe import all_universe_by_ticker
+
 # Timeout for AKShare API calls (seconds)
 AKSHARE_TIMEOUT = 90
+_ASIA_FAILURE_TTL = 300
+_asia_failures: Dict[str, float] = {}
 
 # Database-backed persistent cache for China/HK stock financial data.
 # Long TTL because production cannot refetch: Render's egress IP is rejected by
 # Yahoo and gets nothing from AKShare/Sina, so rows are refreshed by
 # scripts/repopulate_asian_cache.py from a host where those sources work.
 CHINA_CACHE_TTL_DAYS = int(os.getenv("CHINA_CACHE_TTL_DAYS", "30"))
+# Schema stamped on rows written by this revision; older rows are served as-is.
+_ASIA_CACHE_SCHEMA = 2
 _china_cache: Dict[str, Dict[str, Any]] = {}
 _china_cache_lock = threading.Lock()
 
@@ -183,6 +190,7 @@ def _save_cache_to_db(ticker: str, data: Dict[str, Any]) -> None:
     try:
         profile = data.get("profile", {})
         payload = {
+            "schema": _ASIA_CACHE_SCHEMA,
             "financial_table": data.get("financial_table", []),
             "metrics": data.get("metrics"),
             "reporting_currency": data.get("reporting_currency"),
@@ -366,6 +374,103 @@ def get_currency(ticker: str) -> str:
     return "USD"
 
 
+def _fallback_company_name(ticker: str) -> Optional[str]:
+    """Name from the bundled universe when Yahoo's profile payload is unavailable."""
+    normalized = normalize_ticker(ticker)
+    entry = all_universe_by_ticker().get(normalized)
+    if entry:
+        return entry.get("name")
+    for company in POPULAR_COMPANIES:
+        if company["ticker"].upper() == normalized:
+            return company["name"]
+    return None
+
+
+def _universe_group(ticker: str) -> Optional[str]:
+    entry = all_universe_by_ticker().get(normalize_ticker(ticker))
+    return entry.get("group") if entry else None
+
+
+def _is_financial_ticker(ticker: str, name: str, info: Optional[dict] = None) -> bool:
+    if is_financial_industry(name, info or {}):
+        return True
+    return _universe_group(ticker) in ("banks", "insurance")
+
+
+def _asia_recently_failed(ticker: str) -> bool:
+    failed_at = _asia_failures.get(ticker.upper())
+    return failed_at is not None and time.time() - failed_at < _ASIA_FAILURE_TTL
+
+
+def _mark_asia_failure(ticker: str) -> None:
+    _asia_failures[ticker.upper()] = time.time()
+
+
+def _clear_asia_failure(ticker: str) -> None:
+    _asia_failures.pop(ticker.upper(), None)
+
+
+def _hk_reporting_currency(hk_code: str, fallback: Optional[str] = None) -> Optional[str]:
+    """Currency of the statement amounts returned by Eastmoney for an HK listing.
+
+    Eastmoney keeps CNY reporters in CNY but shows USD/HKD reporters converted to
+    HKD. The indicator table's CURRENCY column distinguishes those cases.
+    """
+    try:
+        frame = _akshare_with_timeout(
+            ak.stock_financial_hk_analysis_indicator_em,
+            symbol=hk_code,
+            indicator="年度",
+            timeout=15,
+        )
+        if frame is not None and not frame.empty and "CURRENCY" in frame.columns:
+            label = str(frame.iloc[0].get("CURRENCY") or "").strip()
+            if label in ("人民币", "CNY", "RMB"):
+                return "CNY"
+            if label:
+                return "HKD"
+    except Exception:
+        pass
+    return fallback
+
+
+def _hk_statement_extras(hk_code: str) -> Dict[str, Dict[int, Optional[float]]]:
+    """EPS/BPS and derived share counts from Eastmoney's HK indicator table."""
+    extras: Dict[str, Dict[int, Optional[float]]] = {
+        "eps_diluted": {},
+        "shares_outstanding": {},
+        "book_value_per_share": {},
+    }
+    try:
+        frame = _akshare_with_timeout(
+            ak.stock_financial_hk_analysis_indicator_em,
+            symbol=hk_code,
+            indicator="年度",
+            timeout=15,
+        )
+        if frame is None or frame.empty:
+            return extras
+        for _, row in frame.iterrows():
+            try:
+                year = int(str(row.get("REPORT_DATE"))[:4])
+            except (TypeError, ValueError):
+                continue
+            eps = _safe_float(row.get("DILUTED_EPS"))
+            if eps is None:
+                eps = _safe_float(row.get("BASIC_EPS"))
+            if eps is not None:
+                extras["eps_diluted"][year] = round(eps, 4)
+            bps = _safe_float(row.get("BPS"))
+            if bps is not None:
+                extras["book_value_per_share"][year] = round(bps, 4)
+            profit = _safe_float(row.get("HOLDER_PROFIT"))
+            if profit is not None and eps and eps > 0:
+                extras["shares_outstanding"][year] = round(profit / eps / 1_000_000, 2)
+    except Exception:
+        pass
+    return extras
+
+
 def _to_millions(val):
     """Convert value to millions."""
     if val is None or (isinstance(val, float) and val != val):  # NaN check
@@ -458,6 +563,8 @@ def _init_banking_metrics() -> Dict[str, Dict[int, Optional[float]]]:
         "return_on_equity": {},
         "stockholders_equity": {},
         "eps_diluted": {},
+        "pretax_income": {},
+        "income_tax_rate": {},
         "dividends_per_share_trading": {},
         "capex": {},
         "cfo": {},
@@ -500,23 +607,31 @@ def fetch_hk_stock_akshare(ticker: str, years: int = DISPLAY_YEARS) -> Optional[
         return cached
 
     try:
-        # Get company info from yfinance
+        # Get company info from yfinance. Profile fields are frequently missing on
+        # shared/cloud IPs, so never make them a precondition for statements.
         stock = yf.Ticker(normalized)
-        info = stock.info
-        if not info or not info.get("longName"):
-            return None
+        try:
+            info = stock.info or {}
+        except Exception:
+            info = {}
 
         profile = {
-            "name": info.get("longName") or info.get("shortName", normalized),
+            "name": info.get("longName")
+            or info.get("shortName")
+            or _fallback_company_name(normalized)
+            or normalized,
             "ticker": normalized,
             "exchange": "HKEX",
-            "currency": info.get("currency", "HKD"),
+            "currency": info.get("currency") or get_currency(normalized),
         }
-        reporting_currency = info.get("financialCurrency") or profile["currency"]
+        reporting_currency = (
+            _hk_reporting_currency(hk_code, info.get("financialCurrency"))
+            or profile["currency"]
+        )
         market_cap = info.get("marketCap")
-        
+
         # Detect if this is a financial industry company
-        is_financial = is_financial_industry(profile["name"], info)
+        is_financial = _is_financial_ticker(normalized, profile["name"], info)
         if is_financial:
             print(f"Detected {normalized} as financial industry, using banking metrics")
 
@@ -851,6 +966,14 @@ def fetch_hk_stock_akshare(ticker: str, years: int = DISPLAY_YEARS) -> Optional[
         except Exception:
             pass
 
+        # Eastmoney's indicator table carries EPS and implied share counts even
+        # when Yahoo's quote/profile payload is unavailable.
+        for key, series in _hk_statement_extras(hk_code).items():
+            if key in metrics:
+                for year, value in series.items():
+                    if metrics[key].get(year) is None:
+                        metrics[key][year] = value
+
         # Ensure all metrics have the same years (pad with None for missing years)
         all_years = sorted(metrics[primary_metric].keys())
         for metric_key in metrics:
@@ -1011,23 +1134,28 @@ def fetch_china_stock_akshare(ticker: str, years: int = DISPLAY_YEARS, timeout: 
         return cached
 
     try:
-        # Get company info from yfinance
+        # Get company info from yfinance. Profile fields are frequently missing on
+        # shared/cloud IPs, so never make them a precondition for statements.
         stock = yf.Ticker(normalized)
-        info = stock.info
-        if not info or not info.get("longName"):
-            return None
+        try:
+            info = stock.info or {}
+        except Exception:
+            info = {}
 
         profile = {
-            "name": info.get("longName") or info.get("shortName", normalized),
+            "name": info.get("longName")
+            or info.get("shortName")
+            or _fallback_company_name(normalized)
+            or normalized,
             "ticker": normalized,
             "exchange": get_exchange_name(ticker),
-            "currency": info.get("currency", "CNY"),
+            "currency": info.get("currency") or get_currency(normalized),
         }
         reporting_currency = info.get("financialCurrency") or profile["currency"]
         market_cap = info.get("marketCap")
-        
+
         # Detect if this is a financial industry company
-        is_financial = is_financial_industry(profile["name"], info)
+        is_financial = _is_financial_ticker(normalized, profile["name"], info)
         if is_financial:
             print(f"Detected {normalized} as financial industry, using banking metrics")
 
@@ -1084,8 +1212,10 @@ def fetch_china_stock_akshare(ticker: str, years: int = DISPLAY_YEARS, timeout: 
                             nie = _safe_float(row.get('营业支出'))
                         metrics["noninterest_expense"][year] = _to_millions(nie)
                         
-                        # Net Profit
-                        net_income = _safe_float(row.get('净利润'))
+                        # Net Profit (attributable to parent, matching reported EPS)
+                        net_income = _safe_float(row.get('归属于母公司所有者的净利润'))
+                        if net_income is None:
+                            net_income = _safe_float(row.get('净利润'))
                         metrics["net_profit"][year] = _to_millions(net_income)
 
                         # Pretax profit (Sina: 利润总额)
@@ -1116,11 +1246,26 @@ def fetch_china_stock_akshare(ticker: str, years: int = DISPLAY_YEARS, timeout: 
                         if tax is not None and profit_before_tax and profit_before_tax > 0:
                             metrics["income_tax_rate"][year] = round(tax / profit_before_tax * 100, 2)
 
-                        # Net profit
-                        net_income = _safe_float(row.get('净利润'))
+                        # Net profit (attributable to parent, matching reported EPS)
+                        net_income = _safe_float(row.get('归属于母公司所有者的净利润'))
+                        if net_income is None:
+                            net_income = _safe_float(row.get('净利润'))
                         metrics["net_profit"][year] = _to_millions(net_income)
                         if rev and net_income and rev > 0:
                             metrics["net_profit_margin"][year] = round(net_income / rev * 100, 2)
+
+                    # Reported EPS and implied share count (Sina reports these even
+                    # when Yahoo's statement payload is unavailable).
+                    eps = _safe_float(row.get('稀释每股收益'))
+                    if eps is None:
+                        eps = _safe_float(row.get('基本每股收益'))
+                    if eps is not None and eps > 0:
+                        metrics["eps_diluted"][year] = round(eps, 4)
+                        profit = _safe_float(metrics["net_profit"].get(year))
+                        if profit and profit > 0:
+                            metrics["shares_outstanding"][year] = round(
+                                (profit * 1_000_000) / eps / 1_000_000, 2
+                            )
             except Exception as e:
                 print(f"China income processing error: {e}")
 
@@ -1346,21 +1491,25 @@ def fetch_china_stock_yfinance(ticker: str, years: int = DISPLAY_YEARS) -> Optio
 
     try:
         stock = yf.Ticker(normalized)
-        info = stock.info
-        if not info or not info.get("longName"):
-            return None
+        try:
+            info = stock.info or {}
+        except Exception:
+            info = {}
 
         profile = {
-            "name": info.get("longName") or info.get("shortName", normalized),
+            "name": info.get("longName")
+            or info.get("shortName")
+            or _fallback_company_name(normalized)
+            or normalized,
             "ticker": normalized,
             "exchange": get_exchange_name(ticker),
-            "currency": info.get("currency", "CNY"),
+            "currency": info.get("currency") or get_currency(normalized),
         }
         reporting_currency = info.get("financialCurrency") or profile["currency"]
         market_cap = info.get("marketCap")
 
         # Detect if this is a financial industry company
-        is_financial = is_financial_industry(profile["name"], info)
+        is_financial = _is_financial_ticker(normalized, profile["name"], info)
 
         # Initialize metrics based on industry
         if is_financial:
@@ -1655,50 +1804,59 @@ def fetch_china_stock_yfinance(ticker: str, years: int = DISPLAY_YEARS) -> Optio
         return None
 
 
+def _has_statement_values(data: Optional[Dict[str, Any]]) -> bool:
+    if not data:
+        return False
+    metrics = data.get("metrics") or {}
+    return any(
+        value is not None
+        for key in ("revenue", "net_profit", "total_assets", "net_interest_income")
+        for value in (metrics.get(key) or {}).values()
+    )
+
+
 def fetch_asian_stock(ticker: str, years: int = DISPLAY_YEARS) -> Optional[Dict[str, Any]]:
-    """Fetch financial data for HK/China stock."""
+    """Fetch financial data for HK/China stock, with source fallbacks."""
+    normalized = normalize_ticker(ticker)
+    if _asia_recently_failed(normalized):
+        return None
+
     if is_hk_ticker(ticker):
-        return fetch_hk_stock_akshare(ticker, years)
-    elif is_china_ticker(ticker):
-        normalized = normalize_ticker(ticker)
-        
-        # Check cache first - if AKShare data was previously fetched, return it instantly
+        data = fetch_hk_stock_akshare(ticker, years)
+        if not _has_statement_values(data):
+            data = fetch_china_stock_yfinance(ticker, years)
+        if _has_statement_values(data):
+            _clear_asia_failure(normalized)
+            return data
+        _mark_asia_failure(normalized)
+        return None
+
+    if is_china_ticker(ticker):
         cached = _get_asian_cache(normalized)
         if cached:
             print(f"Returning cached 10-year data for {normalized}")
             return cached
-        
-        # Start background AKShare fetch to populate cache for future requests
-        # Use a longer timeout since this doesn't block the user response
-        def background_akshare_fetch():
-            # Avoid duplicate background fetches for the same ticker
-            with _background_fetch_lock:
-                if normalized in _background_fetch_in_progress:
-                    return
-                _background_fetch_in_progress.add(normalized)
-            
-            try:
-                # Limit concurrent background fetches to prevent memory spikes
-                acquired = _background_fetch_semaphore.acquire(timeout=5)
-                if not acquired:
-                    print(f"Too many background fetches, skipping {normalized}")
-                    return
-                try:
-                    print(f"Background AKShare fetch started for {normalized}")
-                    fetch_china_stock_akshare(ticker, years, timeout=180)
-                finally:
-                    _background_fetch_semaphore.release()
-            except Exception as e:
-                print(f"Background AKShare fetch failed for {normalized}: {e}")
-            finally:
-                with _background_fetch_lock:
-                    _background_fetch_in_progress.discard(normalized)
-        
-        _background_thread_pool.submit(background_akshare_fetch)
-        
-        # Return yfinance data immediately for fast response (4 years)
-        print(f"Returning fast yfinance data for {normalized} while AKShare fetches in background")
-        return fetch_china_stock_yfinance(ticker, years)
+
+        # Sina/Eastmoney statements carry diluted EPS and the bank line items
+        # that Yahoo's A-share payload omits; Yahoo remains the fallback.
+        try:
+            print(f"Fetching AKShare statements for {normalized}")
+            data = fetch_china_stock_akshare(
+                ticker, years, timeout=min(AKSHARE_TIMEOUT, 30)
+            )
+        except Exception as exc:
+            print(f"AKShare fetch failed for {normalized}: {exc}")
+            data = None
+
+        if not _has_statement_values(data):
+            data = fetch_china_stock_yfinance(ticker, years)
+
+        if _has_statement_values(data):
+            _clear_asia_failure(normalized)
+            return data
+        _mark_asia_failure(normalized)
+        return None
+
     return None
 
 
@@ -1773,6 +1931,7 @@ POPULAR_COMPANIES = [
     {"ticker": "1088.HK", "name": "China Shenhua Energy", "aliases": ["shenhua", "神华"]},
     # China A-shares
     {"ticker": "600519.SS", "name": "Kweichow Moutai Co., Ltd.", "aliases": ["moutai", "茅台", "贵州茅台"]},
+    {"ticker": "000001.SZ", "name": "Ping An Bank Co., Ltd.", "aliases": ["ping an bank", "平安银行", "000001"]},
     {"ticker": "000858.SZ", "name": "Wuliangye Yibin Co., Ltd.", "aliases": ["wuliangye", "五粮液"]},
     {"ticker": "601318.SS", "name": "Ping An Insurance (Group) Company", "aliases": ["ping an", "平安"]},
     {"ticker": "600036.SS", "name": "China Merchants Bank", "aliases": ["cmb", "招商银行"]},
@@ -1792,18 +1951,18 @@ def search_asian_companies(query: str, limit: int = 10) -> List[Dict[str, str]]:
     # First, check if it's a direct ticker match
     if is_asian_ticker(query_upper):
         normalized = normalize_ticker(query_upper)
+        name = None
         try:
             stock = yf.Ticker(normalized)
-            info = stock.info
-            if info and info.get("longName"):
-                results.append({
-                    "ticker": normalized,
-                    "name": info.get("longName"),
-                    "exchange": get_exchange_name(query_upper),
-                })
-                return results  # Return early for exact ticker match
+            info = stock.info or {}
+            name = info.get("longName") or info.get("shortName")
         except Exception:
-            pass
+            name = None
+        return [{
+            "ticker": normalized,
+            "name": name or _fallback_company_name(normalized) or normalized,
+            "exchange": get_exchange_name(query_upper),
+        }]
 
     # Search in popular companies by name or alias
     for company in POPULAR_COMPANIES:
@@ -1836,3 +1995,19 @@ def search_asian_companies(query: str, limit: int = 10) -> List[Dict[str, str]]:
 
     results.sort(key=sort_key)
     return results[:limit]
+
+
+def is_exact_asian_match(query: str) -> bool:
+    """True when the query is an exact ticker, name or alias of a known HK/CN name."""
+    query_lower = query.strip().lower()
+    query_upper = query.strip().upper()
+    if is_asian_ticker(query_upper):
+        return True
+    for company in POPULAR_COMPANIES:
+        if company["ticker"].upper() == query_upper:
+            return True
+        if query_lower == company["name"].lower():
+            return True
+        if any(query_lower == alias.lower() for alias in company["aliases"]):
+            return True
+    return False
