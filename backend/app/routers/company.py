@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List, Optional
+import logging
 from pydantic import BaseModel
 import asyncio
 
@@ -13,6 +14,8 @@ from app.services.report_data_service import get_report_for_ticker
 from app.services.peer_service import get_peers
 
 router = APIRouter(prefix="/api/company", tags=["company"])
+
+logger = logging.getLogger(__name__)
 
 
 class AsianCompanyProfile(BaseModel):
@@ -36,18 +39,25 @@ class AsianCompanyResponse(BaseModel):
 async def search_company(q: str = Query(..., min_length=1, description="Search query")):
     """Search companies by name or ticker - includes SEC, HK, and China stocks."""
     results = []
-    
-    # Search SEC companies
-    sec_results = await search_companies(q, limit=10)
-    if isinstance(sec_results, dict):
-        results.extend(sec_results.get("results", []))
-    elif isinstance(sec_results, list):
-        results.extend(sec_results)
-    
-    # Always search Asian companies (by ticker or name)
-    asian_results = search_asian_companies(q, limit=5)
-    results.extend(asian_results)
-    
+
+    # Each provider is searched independently: one market's source being down or slow
+    # must not take the others' results with it, so a failure yields fewer matches
+    # rather than a 500 for a query that never needed that source.
+    try:
+        sec_results = await search_companies(q, limit=10)
+    except Exception:
+        logger.exception("SEC company search failed for query")
+    else:
+        if isinstance(sec_results, dict):
+            results.extend(sec_results.get("results", []))
+        elif isinstance(sec_results, list):
+            results.extend(sec_results)
+
+    try:
+        results.extend(search_asian_companies(q, limit=5))
+    except Exception:
+        logger.exception("Asian company search failed for query")
+
     return {"results": results[:15]}
 
 

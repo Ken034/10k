@@ -1,3 +1,4 @@
+import re
 from typing import Dict, List, Optional, Any
 from collections import defaultdict
 from datetime import datetime
@@ -30,6 +31,7 @@ TAGS = {
             "DepreciationDepletionAndAmortization",
             "DepreciationAmortizationAndDepletion",
             "DepreciationAndAmortisationExpense",
+            "AdjustmentsForDepreciationAndAmortisationExpense",
         ],
         "depreciation": [
             "DepreciationFromPropertyPlantAndEquipment",
@@ -64,9 +66,17 @@ TAGS = {
         ],
         "short_term_debt": [
             "ShortTermBorrowings",
+            "ShorttermBorrowings",
             "ShortTermDebt",
             "DebtCurrent",
             "CurrentPortionOfLongTermDebt",
+            "LongTermDebtCurrent",
+            # After the standalone borrowings tags: many filers (auto dealers, retailers)
+            # carry no separate short-term borrowings line and report only the current
+            # portion of long-term debt and finance leases. Without it the current
+            # component reads as missing, and total debt is then withheld entirely.
+            "LongTermDebtAndCapitalLeaseObligationsCurrent",
+            "LongTermDebtAndLeaseObligationsCurrent",
             "BorrowingsCurrent",
             "CurrentPortionOfBorrowings",
         ],
@@ -76,6 +86,8 @@ TAGS = {
             "NoncurrentPortionOfLongTermDebt",
             "BorrowingsNoncurrent",
             "NoncurrentBorrowings",
+            "LongTermBorrowings",
+            "LongtermBorrowings",
             "Borrowings",
             "LongTermDebtAndCapitalLeaseObligations",
             "LongTermDebtAndLeaseObligations",
@@ -85,6 +97,10 @@ TAGS = {
         "ppe": [
             "PropertyPlantAndEquipmentNet",
             "PropertyPlantAndEquipmentGross",
+            # Ahead of the bare IFRS element: a filer that splits right-of-use assets out
+            # (Vodafone from FY2024) tags the combined figure separately, and its older
+            # years already included them — mixing the two halves the series for no reason.
+            "PropertyPlantAndEquipmentIncludingRightofuseAssets",
             "PropertyPlantAndEquipment",
         ],
         "inventory": [
@@ -113,6 +129,43 @@ TAGS = {
             "DilutedEarningsLossPerShare",
             "DilutedEarningsPerShare",
         ],
+        "operating_cash_flow": [
+            "NetCashProvidedByUsedInOperatingActivities",
+            "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+            "CashFlowsOperations",
+            "NetCashFromOperatingActivities",
+            "CashFlowsFromUsedInOperations",
+            "NetCashProvidedByUsedInOperatingActivitiesContinuingOperationsAdjustments",
+        ],
+        "capex": [
+            "PaymentsToAcquirePropertyPlantAndEquipment",
+            "PaymentsToAcquireProductiveAssets",
+            "PurchaseOfPropertyPlantAndEquipment",
+            "PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities",
+            "PaymentsToAcquireOtherPropertyPlantAndEquipment",
+            "PaymentsForCapitalImprovements",
+            "PaymentsToAcquirePropertyPlantAndEquipmentAndIntangibleAssets",
+            "PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets",
+            # Deliberately absent: PaymentsToAcquireIntangibleAssets. A filer whose only
+            # investing line is acquired intangibles has not disclosed capex, and reporting
+            # that small number as capex would overstate free cash flow by the difference.
+            # Also absent: PaymentsToAcquireRealEstate and SegmentExpenditureAdditionToLongLivedAssets.
+            # Some filers (Asbury from FY2024) split capital spending this way and disclose no total,
+            # so either alone is a partial capex — free cash flow stays unavailable rather than inflated.
+        ],
+        "dividends_paid": [
+            "PaymentsOfDividends",
+            "PaymentsOfDividendsCommonStock",
+            "DividendsPaidCashFlow",
+            "DividendsPaid",
+            "PaymentsOfOrdinaryDividends",
+        ],
+        "cash_and_equivalents": [
+            "CashAndCashEquivalentsAtCarryingValue",
+            "CashCashEquivalentsAndShortTermInvestments",
+            "CashAndCashEquivalents",
+            "Cash",
+        ],
     },
     "banking": {
         "assets": ["Assets"],
@@ -135,6 +188,13 @@ TAGS = {
             "InterestIncomeExpenseAfterProvisionForLoanLoss",
             "RevenuesNetOfInterestExpense",
         ],
+        "deposits": [
+            "Deposits",
+            "DepositsIncludingAccruedInterest",
+            "DepositsExcludingAccruedInterest",
+            "InterestBearingDepositLiabilities",
+            "DueToCustomers",
+        ],
         "noninterest_income": ["NoninterestIncome"],
         "noninterest_expense": ["NoninterestExpense"],
         "loan_loss_provision": [
@@ -146,7 +206,19 @@ TAGS = {
         ],
         "net_income": ["NetIncomeLoss", "NetIncome"],
         "short_term_debt": ["ShortTermBorrowings", "ShortTermDebt", "DebtCurrent", "CurrentPortionOfLongTermDebt"],
-        "long_term_debt": ["LongTermDebt", "LongTermDebtNoncurrent"],
+        # JPMorgan stopped tagging plain LongTermDebt after FY2013: its balance-sheet line is
+        # now LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities ($401,418M for
+        # FY2024, the figure in its own statements). Left out, the row was empty for every
+        # year shown and total debt was withheld with it. This variant is only offered to
+        # banks, because a bank's short-term borrowings are fed funds and repo — a separate
+        # line — whereas a corporate filer's short-term row is often the current portion of
+        # the same debt, where adding a combined figure would count that portion twice.
+        "long_term_debt": [
+            "LongTermDebt",
+            "LongTermDebtNoncurrent",
+            "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities",
+            "LongTermDebtAndLeaseObligationsIncludingCurrentMaturities",
+        ],
         "stockholders_equity": [
             "StockholdersEquity",
             "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
@@ -171,6 +243,30 @@ TAGS = {
             "FinancingReceivableNet",
         ],
         "net_interest_income": ["NetInterestIncome"],
+        # Tag names verified against real filers: Travelers (P&C) and MetLife
+        # (life) both report PremiumsEarnedNet, NetInvestmentIncome,
+        # PolicyholderBenefitsAndClaimsIncurredNet and BenefitsLossesAndExpenses.
+        "premiums_earned": [
+            "PremiumsEarnedNet",
+            "PremiumsEarnedGross",
+            "PremiumsEarned",
+            "SupplementaryInsuranceInformationPremiumRevenue",
+        ],
+        "insurance_revenue": ["InsuranceRevenue"],
+        "investment_income": [
+            "NetInvestmentIncome",
+            "InvestmentIncomeNet",
+            "InvestmentIncomeOperating",
+        ],
+        "incurred_claims": [
+            "PolicyholderBenefitsAndClaimsIncurredNet",
+            "SupplementaryInsuranceInformationBenefitsClaimsLossesAndSettlementExpense",
+            "InsuranceLossesAndLossAdjustmentExpensesNetOfRecoveries",
+        ],
+        "benefits_losses_and_expenses": [
+            "BenefitsLossesAndExpenses",
+            "LossesBenefitsAndExpensesNet",
+        ],
         "noninterest_income": ["NoninterestIncome"],
         "noninterest_expense": ["NoninterestExpense"],
         "loan_loss_provision": [
@@ -250,9 +346,11 @@ TAG_FALLBACKS: Dict[str, Dict[str, List[str]]] = {
     },
     "ppe": {
         "include": ["PropertyPlantAndEquipment"],
-        # Tags excluded if they CONTAIN any of these
+        # A balance-sheet measure must never be filled from a cash-flow line, a disposal
+        # gain/loss, or the gross carrying amount of assets already fully depreciated.
         "exclude": ["Payment", "Proceed", "Tax", "Impairment", "Repair",
-                     "Maintenance", "Acquisition", "ConstructionInProgress"],
+                     "Maintenance", "Acquisition", "ConstructionInProgress",
+                     "Purchase", "FullyDepreciated", "Loss", "Gain", "Dispos"],
         # Tags excluded if they START with any of these (dep/amortization sub-items)
         "exclude_starts": ["AccumulatedDepreciation", "AccumulatedDepletion",
                            "AccumulatedAmortization", "Depreciation", "Depletion",
@@ -268,8 +366,16 @@ TAG_FALLBACKS: Dict[str, Dict[str, List[str]]] = {
     },
     "long_term_debt": {
         "include": ["LongTermDebt"],
+        # "Maturit" already rules out the combined including-current-maturities figure.
+        # The spellings below rule out the current portion, which is the short-term row's
+        # input: reading it as the noncurrent balance reported the same money twice, once
+        # in each row, and left total debt far below the filer's own. A bare "current"
+        # exclude cannot be used because matching is case-insensitive and would also drop
+        # LongTermDebtNoncurrent, the tag this rule prefers.
         "exclude": ["Maturit", "Proceed", "Repayment", "Issuance", "Interest",
-                     "Fair", "Discount", "Premium", "Gain", "Loss", "Restriction"],
+                     "Fair", "Discount", "Premium", "Gain", "Loss", "Restriction",
+                     "CurrentPortion", "ObligationsCurrent", "LongTermDebtCurrent",
+                     "BorrowingsCurrent"],
         "exclude_starts": [],
         "prefer": ["Noncurrent"],
     },
@@ -341,13 +447,30 @@ def _discover_tags(facts: Dict[str, Any], metric_name: str) -> List[str]:
 
 def _is_annual_entry(entry: Dict[str, Any]) -> bool:
     """Return True if the entry represents an annual (FY) value."""
-    frame = entry.get("frame") or ""
-    # Frame explicitly quarterly (Q1-Q3) -> not annual
-    if frame and any(q in frame for q in ("Q1", "Q2", "Q3")):
-        return False
-    # Duration facts: must span roughly a full year to be annual
     start = entry.get("start")
     end = entry.get("end")
+    fp = (entry.get("fp") or "").upper()
+
+    # The filing's fiscal period is authoritative: a 10-K/20-F reports its
+    # balance sheet as of the fiscal year end even when that date falls in a
+    # calendar Q1-Q3 (e.g. Apple's FY2026 ends in September, frame CY2026Q3I).
+    if fp == "FY":
+        if start and end:
+            try:
+                duration_days = (
+                    datetime.strptime(end, "%Y-%m-%d") - datetime.strptime(start, "%Y-%m-%d")
+                ).days
+            except ValueError:
+                return False
+            return duration_days > 300
+        return True
+    if fp:
+        return False
+
+    # No fiscal period recorded — fall back to the frame label.
+    frame = entry.get("frame") or ""
+    if frame and any(q in frame for q in ("Q1", "Q2", "Q3")):
+        return False
     if start and end:
         try:
             start_dt = datetime.strptime(start, "%Y-%m-%d")
@@ -361,45 +484,25 @@ def _is_annual_entry(entry: Dict[str, Any]) -> bool:
 
 
 def _entry_fiscal_year(entry: Dict[str, Any]) -> Optional[int]:
-    """Determine the fiscal year the data belongs to.
-    
-    For companies with non-calendar fiscal years (e.g. VOD ending Mar 31),
-    the CY frame may lag behind the actual fiscal year when the period
-    ends in Q1 of the next calendar year.
+    """The fiscal year a fact belongs to: the calendar year its period ends in.
+
+    SEC's CY frame cannot be used: it is assigned by the calendar year holding most of
+    the period, so the year ending 2026-04-30 is framed CY2025, and labelling a filer's
+    own fiscal 2026 as 2025 shifts every flow figure a year away from the balance-sheet
+    figures beside it. The end date is the one thing every fiscal calendar agrees on —
+    it names the year the way the filer does, whether that ends in April, September or
+    the January after the frame year.
     """
-    import re
-    frame = entry.get("frame") or ""
-    # Frame like CY2017, FY2017, CY2017Q4, CY2017Q4I
-    m = re.search(r"(?:CY|FY)(\d{4})", frame)
-    if not m:
-        # No frame — fall back to end date year
-        end = entry.get("end")
-        if end:
-            try:
-                return datetime.strptime(end, "%Y-%m-%d").year
-            except ValueError:
-                pass
-        return None
-    
-    frame_year = int(m.group(1))
-    
-    # Detect non-calendar fiscal year offset:
-    # If the period ends in Jan-Mar of the year AFTER the frame year,
-    # the actual fiscal year is frame_year + 1.
-    # Example: frame=CY2025, end=2026-03-31 → FY is 2026, not 2025.
     end = entry.get("end")
     if end:
         try:
-            end_dt = datetime.strptime(end, "%Y-%m-%d")
-            end_month = end_dt.month
-            end_year = end_dt.year
-            # Period ends in Q1 (Jan-Mar) and end year > frame year
-            if end_month <= 3 and end_year == frame_year + 1:
-                return frame_year + 1
+            return datetime.strptime(end, "%Y-%m-%d").year
         except ValueError:
             pass
-    
-    return frame_year
+
+    frame = entry.get("frame") or ""
+    m = re.search(r"(?:CY|FY)(\d{4})", frame)
+    return int(m.group(1)) if m else None
 
 
 def _pick_annual_entry(entries: List[Dict[str, Any]], fiscal_year: int) -> Optional[Dict[str, Any]]:
@@ -451,6 +554,37 @@ def _get_tag_values(facts: Dict[str, Any], tag: str, unit_preferences: List[str]
     return []
 
 
+def _is_currency_unit(unit: str) -> bool:
+    """True for a monetary XBRL unit, which SEC writes as an ISO code such as KZT."""
+    code = unit.split("/")[0]
+    return len(code) == 3 and code.isalpha() and code.isupper()
+
+
+def detect_reporting_currency(facts: Dict[str, Any]) -> Optional[str]:
+    """The currency the filer's own financial statements are stated in.
+
+    COMLB29 converts non-USD facts to USD for display, so the source currency cannot be
+    recovered from the converted figures. Reading it off a primary concept keeps a foreign
+    private issuer such as Kaspi.kz (KZT) from being reported as if it filed in USD.
+    """
+    primary_tags = [
+        "Revenues",
+        "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "Revenue",
+        "NetIncomeLoss",
+        "ProfitLoss",
+    ]
+    for tag in primary_tags:
+        currencies = {
+            unit.split("/")[0]
+            for unit in _get_all_tag_units(facts, tag)
+            if _is_currency_unit(unit)
+        }
+        if len(currencies) == 1:
+            return currencies.pop()
+    return None
+
+
 def _get_all_tag_units(facts: Dict[str, Any], tag: str) -> Dict[str, List[Dict[str, Any]]]:
     """Return all available {unit: entries} for a tag across namespaces."""
     all_units: Dict[str, List[Dict[str, Any]]] = {}
@@ -498,6 +632,8 @@ async def _extract_metric(facts: Dict[str, Any], tag_candidates: List[str], fisc
                 if currency == "USD":
                     continue
                 for fy in missing_years:
+                    if merged[fy] is not None:
+                        continue
                     entry = _pick_annual_entry(entries, fy)
                     if entry is None:
                         continue
@@ -553,13 +689,13 @@ async def extract_raw_metrics(facts: Dict[str, Any], sector_bucket: str, years: 
     # - Calendar FY (e.g. AAPL): if current year data isn't filed yet, trim it
     # - Non-calendar FY (e.g. VOD ending Mar 31): correctly-mapped FY data is kept,
     #   only years beyond the latest available data are removed.
-    # We check revenue specifically (income statement) since balance sheet items
-    # may exist in a year even when flow data is absent.
-    revenue_data = result.get("revenue", {})
+    # The right edge is the latest year any metric was retrieved for, because a
+    # bank has no revenue line and would otherwise keep an empty future column.
     max_fy_with_data = 0
-    for fy, val in revenue_data.items():
-        if val is not None and fy > max_fy_with_data:
-            max_fy_with_data = fy
+    for metric_data in result.values():
+        for fy, val in metric_data.items():
+            if val is not None and fy > max_fy_with_data:
+                max_fy_with_data = fy
 
     if max_fy_with_data > 0 and max_fy_with_data < fiscal_years[-1]:
         # Trim years beyond the latest data point
