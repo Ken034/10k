@@ -9,12 +9,13 @@
 }
 
 .report-toolbar {
-  max-width: 1280px;
+  max-width: 1316px;
   margin: 0 auto 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px 12px;
   color: #3f3a33;
 }
 
@@ -36,10 +37,14 @@
   background: #fffdf8;
 }
 
-.report-toolbar button:last-child {
+.report-toolbar .report-print-btn {
   background: #14324d;
   border-color: #14324d;
   color: #f6f1e6;
+}
+
+.report-toolbar .report-print-btn:hover:not(:disabled) {
+  background: #1d4a73;
 }
 
 .report-toolbar button:disabled {
@@ -50,7 +55,148 @@
 .report-toolbar-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+/* ---------- zoom cluster ---------- */
+
+.report-zoom {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid #b9b2a4;
+  border-radius: 4px;
+  background: #f7f3ea;
+  overflow: hidden;
+}
+
+.report-toolbar .report-zoom button {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 7px 9px;
+}
+
+.report-toolbar .report-zoom button + button {
+  border-left: 1px solid #d5cfc2;
+}
+
+.report-toolbar .report-zoom button:hover:not(:disabled) {
+  background: #fffdf8;
+}
+
+.report-toolbar .report-zoom-value {
+  min-width: 54px;
+  justify-content: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #14324d;
+}
+
+.report-zoom-hint {
+  max-width: 1316px;
+  margin: 12px auto 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #6b6356;
+}
+
+/* ---------- zoomable sheet viewport ---------- */
+
+.report-viewport {
+  max-width: 1328px;
+  margin: 0 auto;
+  padding: 0 24px 24px;
+  overflow: auto;
+  max-height: calc(100vh - 150px);
+  min-height: 320px;
+}
+
+.report-viewport::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.report-viewport::-webkit-scrollbar-track {
+  background: #cfc8bb;
+}
+
+.report-viewport::-webkit-scrollbar-thumb {
+  background: #8a8274;
+  border: 2px solid #cfc8bb;
+  border-radius: 6px;
+}
+
+.report-viewport::-webkit-scrollbar-thumb:hover {
+  background: #14324d;
+}
+
+.report-viewport::-webkit-scrollbar-corner {
+  background: #cfc8bb;
+}
+
+@supports (-moz-appearance: none) {
+  .report-viewport,
+  .report-page:fullscreen,
+  .report-page.is-immersive {
+    scrollbar-width: thin;
+    scrollbar-color: #8a8274 #cfc8bb;
+  }
+}
+
+/* ---------- fullscreen / immersive reading ---------- */
+
+.report-page:fullscreen,
+.report-page.is-immersive {
+  overflow: auto;
+  background: #d9d4ca;
+}
+
+.report-page.is-immersive {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  padding: 14px 16px 44px;
+}
+
+.report-page:fullscreen::-webkit-scrollbar,
+.report-page.is-immersive::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.report-page:fullscreen::-webkit-scrollbar-track,
+.report-page.is-immersive::-webkit-scrollbar-track {
+  background: #cfc8bb;
+}
+
+.report-page:fullscreen::-webkit-scrollbar-thumb,
+.report-page.is-immersive::-webkit-scrollbar-thumb {
+  background: #8a8274;
+  border: 2px solid #cfc8bb;
+  border-radius: 6px;
+}
+
+.report-page:fullscreen::-webkit-scrollbar-thumb:hover,
+.report-page.is-immersive::-webkit-scrollbar-thumb:hover {
+  background: #14324d;
+}
+
+.report-page:fullscreen .report-viewport,
+.report-page.is-immersive .report-viewport {
+  max-height: calc(100vh - 118px);
+}
+
+.report-page:fullscreen .report-toolbar,
+.report-page.is-immersive .report-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: #d9d4ca;
+  padding: 10px 0;
+  margin-bottom: 10px;
+  box-shadow: 0 6px 16px rgba(30, 26, 20, 0.18);
 }
 
 .report-toolbar-title {
@@ -61,7 +207,10 @@
 }
 
 .report-sheet {
-  max-width: 1280px;
+  /* Fixed design width: CSS zoom then magnifies the whole sheet instead of
+     re-flowing it into the container, so fine print grows without clipping. */
+  width: 1280px;
+  max-width: none;
   margin: 0 auto;
   background: #fffdf8;
   border-top: 4px solid #14324d;
@@ -1043,6 +1192,20 @@
 }
 
 @media (max-width: 760px) {
+  .report-toolbar-title {
+    display: none;
+  }
+
+  .report-toolbar-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .report-viewport {
+    padding: 0 10px 16px;
+    max-height: calc(100vh - 210px);
+  }
+
   .landscape-section {
     padding: 14px 12px;
   }
@@ -1092,6 +1255,17 @@
     padding: 0;
     min-height: 0;
     font-size: 8.5pt;
+    position: static !important;
+    overflow: visible !important;
+  }
+
+  .report-viewport {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    max-height: none;
+    min-height: 0;
   }
 
   .report-sheet {
@@ -1102,6 +1276,7 @@
     box-shadow: none;
     border-top: 3px solid #14324d;
     background: #ffffff;
+    zoom: 1 !important;
   }
 
   * {
