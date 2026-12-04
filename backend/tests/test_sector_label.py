@@ -32,6 +32,12 @@ def test_unmapped_industry_text_passes_through():
     assert sector_label(industry="Communication Services") == "Communication Services"
 
 
+def test_template_bucket_tokens_are_never_shown_verbatim():
+    assert sector_label(industry="industrial") == "Industrials"
+    assert sector_label(industry="bank") == "Financials"
+    assert sector_label(industry="regular") == "Industrials"
+
+
 def test_long_industry_text_is_truncated():
     assert len(sector_label(industry="x" * 120)) == 40
 

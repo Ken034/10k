@@ -365,23 +365,36 @@ SECTOR_LABELS = {
     "industrials": "Industrials",
 }
 
+# Template buckets used by the metric/peer layer; never shown verbatim.
+_BUCKET_TOKENS = {
+    "bank": "Financials",
+    "banking": "Financials",
+    "insurance": "Financials",
+    "financial": "Financials",
+    "financials": "Financials",
+    "industrial": "Industrials",
+    "industrials": "Industrials",
+    "regular": "Industrials",
+}
+
 
 def sector_label(sic=None, industry=None, sector_bucket=None) -> str:
     """Human-readable sector for report headers.
 
-    Falls back to the raw industry string (Asian caches carry provider sector
-    names) and finally to the bank/industrial split the metric templates use.
+    Falls back to the provider industry string (Asian caches carry names such
+    as "Communication Services") and finally to the bank/industrial split the
+    metric templates use.
     """
     group = group_from_sic(sic) or group_from_industry(industry)
     label = SECTOR_LABELS.get(group or "")
     if label:
         return label
     text = str(industry or "").strip()
+    if text.lower() in _BUCKET_TOKENS:
+        return _BUCKET_TOKENS[text.lower()]
     if text:
         return text[:40]
-    if str(sector_bucket or "").lower() in ("bank", "banking", "insurance"):
-        return "Financials"
-    return "Industrials"
+    return _BUCKET_TOKENS.get(str(sector_bucket or "").strip().lower(), "Industrials")
 
 
 def universe_for(market: str) -> List[Dict[str, str]]:
