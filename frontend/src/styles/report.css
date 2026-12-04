@@ -379,123 +379,72 @@
   text-overflow: ellipsis;
 }
 
-/* rating */
+/* ---------- history & development ---------- */
 
-.report-rating-head {
-  display: flex;
-  align-items: center;
-  gap: 9px;
+.report-timeline {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
 }
 
-.report-rating-score {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 2px solid currentColor;
+.report-timeline li {
+  position: relative;
   display: grid;
-  place-items: center;
-  font-size: 19px;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 6px;
+  padding-bottom: 6px;
+}
+
+.report-timeline li::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 13px;
+  bottom: -1px;
+  width: 1px;
+  background: #d5cfc2;
+}
+
+.report-timeline li:last-child::before {
+  display: none;
+}
+
+.report-timeline-year {
+  align-self: start;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 8px;
   font-weight: 700;
-  flex: none;
-}
-
-.report-rating-label {
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.report-rating-return,
-.report-rating-confidence {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 8.5px;
-  color: #5f574b;
-}
-
-.report-rating-reason {
-  margin: 6px 0 3px;
-  font-size: 9.5px;
-  line-height: 1.3;
-  color: #4d463c;
-}
-
-.report-scale {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 7.5px;
-  color: #8a8274;
-  letter-spacing: 0.02em;
-}
-
-.report-rating.rating-1 {
-  color: #1d6b40;
-}
-.report-rating.rating-2 {
-  color: #3c7549;
-}
-.report-rating.rating-3 {
-  color: #8a6a1c;
-}
-.report-rating.rating-4 {
-  color: #a2592a;
-}
-.report-rating.rating-5 {
-  color: #962b2b;
-}
-.report-rating.rating-none {
-  color: #6b6356;
-}
-
-.report-rating.rating-1 .report-rating-score,
-.report-rating.rating-2 .report-rating-score {
-  background: #eaf3ec;
-}
-.report-rating.rating-3 .report-rating-score {
-  background: #f7f0dd;
-}
-.report-rating.rating-4 .report-rating-score {
-  background: #f7e9df;
-}
-.report-rating.rating-5 .report-rating-score {
-  background: #f6e3e3;
-}
-
-/* target range */
-
-.report-target {
-  display: grid;
-  grid-template-columns: 1fr 1.15fr 1fr;
-  gap: 5px;
-  align-items: end;
-}
-
-.report-target > div {
-  border: 1px solid #d5cfc2;
-  padding: 4px 5px;
-  text-align: center;
-}
-
-.report-target > div span {
-  display: block;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 7.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #7a7264;
-}
-
-.report-target > div strong {
-  font-size: 15px;
   font-variant-numeric: tabular-nums;
+  color: #14324d;
+  background: #e8edf1;
+  border: 1px solid #b9c6d2;
+  border-radius: 2px;
+  text-align: center;
+  padding: 1px 0;
 }
 
-.report-target .report-target-mid {
-  border-color: #14324d;
-  border-width: 2px;
-  background: #f3f5f7;
+.report-timeline p {
+  margin: 0;
+  font-size: 8.8px;
+  line-height: 1.32;
+  color: #3a352d;
 }
 
-.report-target .report-target-mid strong {
-  font-size: 17px;
+.report-story-text {
+  margin: 0 0 5px;
+  font-size: 9.2px;
+  line-height: 1.34;
+  color: #3a352d;
+}
+
+.report-story a {
+  color: #14324d;
+}
+
+.report-story .muted {
+  color: #8a8274;
+  font-style: italic;
+  font-size: 9px;
 }
 
 .report-note {
@@ -506,7 +455,7 @@
   color: #8a8274;
 }
 
-/* mini tables */
+/* ---------- mini tables & key-values ---------- */
 
 .report-mini-table {
   width: 100%;
@@ -534,11 +483,6 @@
 .report-mini-table th:first-child,
 .report-mini-table td:first-child {
   text-align: left;
-}
-
-.report-mini-table tr.is-base td {
-  background: #f3f5f7;
-  font-weight: 700;
 }
 
 .report-mini-table td.cap {
@@ -631,15 +575,6 @@
   border-left: 1px solid #d5cfc2;
 }
 
-.report-grid th.group-head-proj {
-  background: #f0e6cf;
-}
-
-.report-grid thead th.proj-head {
-  background: #f7efdc;
-  border-left: 1px solid #e0d3b4;
-}
-
 .report-grid td.row-label {
   text-align: left;
   font-size: 8.6px;
@@ -667,11 +602,6 @@
   text-align: right;
 }
 
-.report-grid td.proj-cell {
-  background: #fbf6ea;
-  border-left: 1px solid #eee2c6;
-}
-
 .report-grid td.muted {
   color: #b3ac9e;
 }
@@ -690,18 +620,6 @@
 
 /* ---------- right rail text ---------- */
 
-.report-business p {
-  margin: 0 0 5px;
-  font-size: 9.4px;
-  line-height: 1.32;
-  color: #3a352d;
-}
-
-.report-business p.muted {
-  color: #8a8274;
-  font-style: italic;
-}
-
 .report-website {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: 8px;
@@ -711,23 +629,9 @@
   white-space: nowrap;
 }
 
-.report-missing ul,
 .report-footnotes ol {
   margin: 0;
   padding-left: 14px;
-}
-
-.report-missing li {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 7.8px;
-  line-height: 1.3;
-  margin-bottom: 2px;
-  color: #5f574b;
-}
-
-.report-missing li strong {
-  text-transform: capitalize;
-  color: #3a352d;
 }
 
 .report-footnotes ol li {
@@ -1326,7 +1230,7 @@
   }
 
   .report-rail {
-    gap: 5px;
+    gap: 4px;
   }
 
   .report-panel h2 {
@@ -1350,43 +1254,45 @@
     font-size: 5.5pt;
   }
 
-  .report-rating-score {
-    width: 28px;
-    height: 28px;
-    font-size: 14pt;
-    border-width: 1.5px;
+  .report-timeline {
+    margin-bottom: 2px;
   }
 
-  .report-rating-label {
-    font-size: 10.5pt;
+  .report-timeline li {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 3px;
+    padding-bottom: 1px;
   }
 
-  .report-rating-return,
-  .report-rating-confidence,
-  .report-rating-reason,
-  .report-scale {
-    font-size: 6.2pt;
-    line-height: 1.22;
+  /* one-page print keeps six milestones; the screen shows the full set */
+  .report-timeline li:nth-child(n + 7) {
+    display: none;
   }
 
-  .report-target > div {
-    padding: 2px 3px;
+  .report-timeline li::before {
+    left: 11px;
+    top: 9px;
   }
 
-  .report-target > div span {
+  .report-timeline-year {
     font-size: 5.2pt;
+    padding: 0;
   }
 
-  .report-target > div strong {
-    font-size: 10pt;
+  .report-timeline p {
+    font-size: 5.7pt;
+    line-height: 1.16;
   }
 
-  .report-target .report-target-mid strong {
-    font-size: 11.5pt;
+  .report-story-text {
+    font-size: 5.9pt;
+    line-height: 1.18;
+    margin-bottom: 1px;
   }
 
   .report-note {
-    font-size: 6pt;
+    font-size: 5.4pt;
+    line-height: 1.15;
     margin-top: 1px;
   }
 
@@ -1408,8 +1314,8 @@
   }
 
   .report-kv {
-    font-size: 6.8pt;
-    padding: 1px 0;
+    font-size: 6.2pt;
+    padding: 0.5px 0;
   }
 
   .report-grid-head {
@@ -1451,31 +1357,19 @@
     margin-top: 2px;
   }
 
-  .report-business p {
-    font-size: 7.5pt;
-    line-height: 1.26;
-    margin-bottom: 2px;
-  }
-
   .report-website {
     font-size: 5.8pt;
   }
 
-  .report-missing li {
-    font-size: 6.1pt;
-    line-height: 1.2;
-    margin-bottom: 0.5px;
-  }
-
   .report-footnotes ol li {
-    font-size: 6.1pt;
-    line-height: 1.2;
-    margin-bottom: 0.5px;
+    font-size: 5.7pt;
+    line-height: 1.15;
+    margin-bottom: 0;
   }
 
   .report-disclaimer {
-    font-size: 6pt;
-    line-height: 1.2;
+    font-size: 5.5pt;
+    line-height: 1.15;
     margin-top: 2px;
     padding-top: 2px;
   }

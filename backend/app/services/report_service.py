@@ -17,6 +17,7 @@ Conventions
 from __future__ import annotations
 
 from app.services.peer_universe import all_universe_by_ticker, sector_label as _sector_label
+from app.services.company_story_service import get_company_story
 
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Sequence
@@ -563,6 +564,9 @@ def build_report(
     mark("equity", equity, "Shareholders' equity missing from the balance sheet.")
     mark("capex", capex, "Capital expenditure not reported in the available source.")
     mark("cfo", cfo, "Operating cash flow not available.")
+    story = get_company_story(ticker, name)
+    if not business_summary and story.get("intro"):
+        business_summary = story["intro"]
     if not business_summary:
         missing.append("business_summary")
         missing_reasons["business_summary"] = "No business summary in the quote source."
@@ -647,14 +651,15 @@ def build_report(
         )
     if sector != "industrial":
         footnotes.append("Financial-sector template: assets, loans and net interest income replace industrial revenue lines where available.")
-    footnotes.extend(projection["notes"])
-    footnotes.append(
-        "Target range is a model estimate over 3 years using historical growth and a Gordon-growth P/E band; "
-        "it is not company guidance and not investment advice."
-    )
-    footnotes.append(
-        "Rating 1-5 is COMLB's own scale (1 = Top Pick ... 5 = Avoid); it is not Value Line's Timeliness or Safety ranking."
-    )
+    if story.get("url"):
+        footnotes.append(
+            "History & development is summarised from the published Wikipedia history and COMLB research notes; "
+            "milestones are editorial selections, not company guidance."
+        )
+    else:
+        footnotes.append(
+            "History & development milestones are summarised from COMLB research notes and the statement record."
+        )
     if any(flag is False for flag in year_is_annual):
         footnotes.append("Interim-only periods are shown as n/a and are not interpolated.")
     footnotes.extend(extra_notes or [])
@@ -704,6 +709,7 @@ def build_report(
             "website": website,
             "employees": employees,
         },
+        "story": story,
         "footnotes": footnotes,
         "missing": missing_reasons,
         "missing_fields": sorted(set(missing)),

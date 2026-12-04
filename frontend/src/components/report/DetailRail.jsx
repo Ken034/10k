@@ -1,62 +1,65 @@
-import { clampText } from './format'
+import { clampText, fmtMillions, fmtNum } from './format'
 
-const GROWTH_ROWS = [
-  { key: 'eps', label: 'EPS' },
-  { key: 'revenue', label: 'Revenue' },
-  { key: 'dps', label: 'DPS' },
-  { key: 'book', label: 'BVPS' },
-  { key: 'net_income', label: 'Net income' },
-]
-
-function growthCell(value) {
-  if (value === null || value === undefined) return '–'
-  const n = Number(value)
-  return `${n > 0 ? '+' : ''}${n.toFixed(1)}%`
+function derivedMilestones(report) {
+  const history = report.history || {}
+  const years = history.fiscal_years || []
+  if (!years.length) return []
+  const revenue = history.income?.revenue || []
+  const dps = history.per_share?.dps || []
+  const eps = history.per_share?.eps || []
+  const items = []
+  const first = years[0]
+  const last = years[years.length - 1]
+  if (revenue[0] != null) {
+    items.push({ year: first, text: `Opens our ten-year record with revenue of ${fmtMillions(revenue[0])} million.` })
+  }
+  const firstDiv = years.find((year, i) => dps[i] != null && dps[i] > 0)
+  if (firstDiv != null) {
+    items.push({ year: firstDiv, text: `First dividend in the record: ${fmtNum(dps[years.indexOf(firstDiv)], 2)} per share.` })
+  }
+  const peak = revenue.reduce((best, value, i) => (value != null && (best == null || value > revenue[best]) ? i : best), null)
+  if (peak != null && years[peak] !== last) {
+    items.push({ year: years[peak], text: `Record revenue of ${fmtMillions(revenue[peak])} million before the latest year.` })
+  }
+  if (revenue[years.length - 1] != null) {
+    items.push({
+      year: last,
+      text: `Latest reported revenue ${fmtMillions(revenue[years.length - 1])} million${
+        eps[years.length - 1] != null ? `, EPS ${fmtNum(eps[years.length - 1], 2)}` : ''
+      }.`,
+    })
+  }
+  return items
 }
 
 export default function DetailRail({ report }) {
-  const { growth, business, footnotes, missing, missing_fields, meta } = report
-  const missingList = (missing_fields || []).filter((key) => key !== 'note')
+  const { story, business, footnotes, meta } = report
+  const milestones = (story?.milestones?.length ? story.milestones : derivedMilestones(report)).slice(0, 7)
+  const paragraphs = (story?.paragraphs || []).slice(0, 2)
+  const intro = story?.intro && !paragraphs.length ? story.intro : null
 
   return (
     <aside className="report-rail report-rail-right">
-      <section className="report-panel">
-        <h2>Growth rates</h2>
-        <table className="report-mini-table report-growth">
-          <thead>
-            <tr>
-              <th>Metric</th>
-              <th>1Y</th>
-              <th>3Y</th>
-              <th>5Y</th>
-              <th>10Y</th>
-            </tr>
-          </thead>
-          <tbody>
-            {GROWTH_ROWS.map((row) => {
-              const block = growth?.[row.key] || {}
-              return (
-                <tr key={row.key}>
-                  <td>{row.label}</td>
-                  <td>{growthCell(block.y1)}</td>
-                  <td>{growthCell(block.y3)}</td>
-                  <td>{growthCell(block.y5)}</td>
-                  <td>{growthCell(block.y10)}</td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-        <p className="report-note">Geometric CAGR; requires positive endpoints.</p>
-      </section>
-
-      <section className="report-panel report-business">
-        <h2>Business</h2>
-        {business?.summary ? (
-          <p>{clampText(business.summary, 700)}</p>
+      <section className="report-panel report-story">
+        <h2>History &amp; development</h2>
+        {milestones.length ? (
+          <ol className="report-timeline">
+            {milestones.map((item) => (
+              <li key={`${item.year}-${item.text.slice(0, 24)}`}>
+                <span className="report-timeline-year">{item.year}</span>
+                <p>{item.text}</p>
+              </li>
+            ))}
+          </ol>
         ) : (
-          <p className="muted">No business summary available from the quote source.</p>
+          <p className="muted">No published history available for this issuer yet.</p>
         )}
+        {intro ? <p className="report-story-text">{clampText(intro, 420)}</p> : null}
+        {paragraphs.map((text, index) => (
+          <p className="report-story-text" key={index}>
+            {clampText(text, 420)}
+          </p>
+        ))}
         <div className="report-kv">
           <span>Industry</span>
           <strong>{business?.industry || '–'}</strong>
@@ -69,24 +72,18 @@ export default function DetailRail({ report }) {
           <span>Website</span>
           <strong className="report-website">{business?.website || '–'}</strong>
         </div>
-      </section>
-
-      {missingList.length > 0 ? (
-        <section className="report-panel report-missing">
-          <h2>Data notes ({missingList.length})</h2>
-          <ul>
-            {missingList.map((key) => (
-              <li key={key}>
-                <strong>{key.replace(/_/g, ' ')}</strong>: {missing?.[key] || 'Unavailable from the data source.'}
-              </li>
-            ))}
-          </ul>
+        {story?.url ? (
           <p className="report-note">
-            Missing values are returned as null, not estimated. Partial reports remain available as long as
-            statements exist.
+            Narrative source:{' '}
+            <a href={story.url} target="_blank" rel="noreferrer">
+              {story.source || 'Wikipedia'}
+            </a>
+            . Milestones summarised from the published history and COMLB research notes.
           </p>
-        </section>
-      ) : null}
+        ) : (
+          <p className="report-note">Milestones summarised from COMLB research notes and the statement record.</p>
+        )}
+      </section>
 
       <section className="report-panel report-footnotes">
         <h2>Footnotes</h2>
@@ -97,8 +94,8 @@ export default function DetailRail({ report }) {
         </ol>
         <p className="report-disclaimer">
           Prepared from public filings and Yahoo Finance quotes. Figures are in{' '}
-          {meta.reporting_currency} unless stated; prices in {meta.trading_currency}. Model outputs are
-          estimates, not investment advice. Rating scale and layout are COMLB&apos;s own and are not
+          {meta.reporting_currency} unless stated; prices in {meta.trading_currency}. History narrative is
+          summarised from public sources and is not investment advice. Layout is COMLB&apos;s own and is not
           affiliated with Value Line; no Value Line logo, trade dress or ranking names are used.
         </p>
       </section>

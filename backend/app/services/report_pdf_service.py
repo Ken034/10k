@@ -150,26 +150,18 @@ def render_report_html(report: Dict[str, Any]) -> str:
     history = report.get("history") or {}
     growth = report.get("growth") or {}
     valuation = report.get("valuation") or {}
-    target = valuation.get("target") or {}
-    scenarios = valuation.get("scenarios") or {}
-    assumptions = valuation.get("assumptions") or {}
     business = report.get("business") or {}
+    story = report.get("story") or {}
     years = history.get("fiscal_years") or []
     flags = history.get("annual_flags") or [True] * len(years)
-    projections = valuation.get("projection_years") or []
     currency = meta.get("reporting_currency") or "USD"
     trading = meta.get("trading_currency") or currency
     sector = meta.get("sector") or "industrial"
     income_rows = FINANCIAL_ROWS if sector == "bank" else INDUSTRIAL_ROWS
-    span = len(years) + len(projections)
+    span = len(years)
 
     def stat(label: str, value: str, hint: str = "") -> str:
         return f"<div class=stat><span>{_e(label)}</span><strong>{_e(value)}</strong><em>{_e(hint)}</em></div>"
-
-    rating = target.get("rating")
-    rating_color = {1: "#1d6b40", 2: "#3c7549", 3: "#8a6a1c", 4: "#a2592a", 5: "#962b2b"}.get(
-        rating, "#6b6356"
-    )
 
     valuation_html = "".join(
         [
@@ -180,14 +172,6 @@ def render_report_html(report: Dict[str, Any]) -> str:
             stat("Earn. yield", _pct(valuation.get("earnings_yield"))),
             stat("Beta", _num(quote.get("beta"))),
         ]
-    )
-
-    scenario_rows = "".join(
-        f"<tr class={'base' if key == 'base' else ''}><td>{key}</td>"
-        f"<td>{_signed(scenarios.get(key, {}).get('growth_pct'))}</td>"
-        f"<td>{_num(scenarios.get(key, {}).get('eps'))}</td>"
-        f"<td>{_num(scenarios.get(key, {}).get('price'))}</td></tr>"
-        for key in ("bear", "base", "bull")
     )
 
     growth_rows = "".join(
@@ -208,18 +192,14 @@ def render_report_html(report: Dict[str, Any]) -> str:
         f"<th class={'interim' if flags[i] is False else ''}>{year}{'†' if flags[i] is False else ''}</th>"
         for i, year in enumerate(years)
     )
-    proj_heads = "".join(f"<th class=proj>{row.get('year')}E</th>" for row in projections)
 
     table_rows = [f"<tr class=block><td>Per share</td><td colspan={span}>({_e(currency)} per share)</td></tr>"]
-    for label, key, proj_key in PER_SHARE_ROWS:
+    for label, key, _proj_key in PER_SHARE_ROWS:
         cells = "".join(
             f"<td>{_cell((history.get('per_share') or {}).get(key, [None] * len(years))[i], 'num', flags[i])}</td>"
             for i in range(len(years))
         )
-        proj_cells = "".join(
-            f"<td class=proj>{_cell(row.get(proj_key), 'num') if proj_key else '–'}</td>" for row in projections
-        )
-        table_rows.append(f"<tr><td class=label>{_e(label)}</td>{cells}{proj_cells}</tr>")
+        table_rows.append(f"<tr><td class=label>{_e(label)}</td>{cells}</tr>")
 
     table_rows.append(
         f"<tr class=block><td>{'Financial statement' if sector == 'bank' else 'Income &amp; cash flow'}</td>"
@@ -229,35 +209,51 @@ def render_report_html(report: Dict[str, Any]) -> str:
         cells = "".join(
             f"<td>{_cell(_read(history, source, key, i), kind, flags[i])}</td>" for i in range(len(years))
         )
-        proj_cells = "".join("<td class=proj></td>" for _ in projections)
-        table_rows.append(f"<tr><td class=label>{_e(label)}</td>{cells}{proj_cells}</tr>")
+        table_rows.append(f"<tr><td class=label>{_e(label)}</td>{cells}</tr>")
 
-    table_rows.append(
-        f"<tr class=block><td>Valuation</td><td colspan={span}>({_e(trading)} per share)</td></tr>"
+    milestones = list(story.get("milestones") or [])[:7]
+    if not milestones and years:
+        revenue = (history.get("income") or {}).get("revenue") or []
+        dps = (history.get("per_share") or {}).get("dps") or []
+        eps = (history.get("per_share") or {}).get("eps") or []
+        if revenue and revenue[0] is not None:
+            milestones.append({"year": years[0], "text": f"Opens our ten-year record with revenue of {_money(revenue[0])} million."})
+        for i, year in enumerate(years):
+            if i < len(dps) and dps[i] is not None and dps[i] > 0:
+                milestones.append({"year": year, "text": f"First dividend in the record: {_num(dps[i])} per share."})
+                break
+        peak = None
+        for i, value in enumerate(revenue):
+            if value is not None and (peak is None or value > revenue[peak]):
+                peak = i
+        if peak is not None and years[peak] != years[-1]:
+            milestones.append({"year": years[peak], "text": f"Record revenue of {_money(revenue[peak])} million before the latest year."})
+        if revenue and revenue[-1] is not None:
+            tail = f", EPS {_num(eps[-1])}" if eps and eps[-1] is not None else ""
+            milestones.append({"year": years[-1], "text": f"Latest reported revenue {_money(revenue[-1])} million{tail}."})
+    timeline_html = "".join(
+        f"<li><span class=yr>{_e(item.get('year'))}</span><p>{_e(item.get('text'))}</p></li>" for item in milestones
     )
-    for label, key in (("Price (model)", "price"), ("P/E (model)", "pe")):
-        hist_cells = "".join("<td class=muted>–</td>" for _ in years)
-        proj_cells = "".join(f"<td class=proj>{_num(row.get(key))}</td>" for row in projections)
-        table_rows.append(f"<tr><td class=label>{_e(label)}</td>{hist_cells}{proj_cells}</tr>")
-
-    missing = report.get("missing") or {}
-    missing_keys = [k for k in (report.get("missing_fields") or []) if k != "note"][:4]
-    missing_html = ""
-    if missing_keys:
-        items = "".join(
-            f"<li><b>{_e(k.replace('_', ' '))}</b>: {_e(missing.get(k) or 'Unavailable.')}</li>" for k in missing_keys
+    story_paragraphs = "".join(
+        f"<p>{_e(_clamp(text, 420))}</p>" for text in (story.get("paragraphs") or [])[:2]
+    )
+    if not story_paragraphs and story.get("intro"):
+        story_paragraphs = f"<p>{_e(_clamp(story['intro'], 420))}</p>"
+    if story.get("url"):
+        source_note = (
+            f'Narrative source: <a href="{_e(story["url"])}">{_e(story.get("source") or "Wikipedia")}</a>. '
+            "Milestones summarised from the published history and COMLB research notes."
         )
-        missing_html = f"<section><h2>Data notes ({len(missing_keys)})</h2><ul class=notes>{items}</ul></section>"
-
+    else:
+        source_note = "Milestones summarised from COMLB research notes and the statement record."
+    employees = business.get("employees")
+    emp_text = f"{employees:,}" if isinstance(employees, int) else "–"
     footnotes = "".join(f"<li>{_e(note)}</li>" for note in (report.get("footnotes") or [])[:5])
     subtitle = f"{_e(meta.get('exchange') or '—')} · {_e(meta.get('ticker'))} · {_e(meta.get('sector_label') or ('Financials' if sector == 'bank' else 'Industrials'))}"
     if currency == trading:
         fx_note = "Price and statements aligned"
     else:
         fx_note = f"FX 1 {currency} = {meta.get('fx_to_trading')} {trading}"
-    summary = _e(_clamp(business.get("summary") or "No business summary available.", 700))
-    employees = business.get("employees")
-    emp_text = f"{employees:,}" if isinstance(employees, int) else "–"
 
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>{_e(meta.get('ticker'))} one-page report</title>
@@ -285,29 +281,20 @@ h2 {{ margin: 0 0 3px; font: 700 6.4pt/1.2 Arial, sans-serif; letter-spacing: .1
 .stat span {{ display: block; font: 5.4pt/1.2 Arial, sans-serif; text-transform: uppercase; color: #7a7264; }}
 .stat strong {{ display: block; font-size: 9.5pt; line-height: 1.1; }}
 .stat em {{ display: block; font: normal 5.2pt/1.2 Arial, sans-serif; color: #8a8274; }}
-.rating {{ color: {rating_color}; }}
-.rating .circle {{ float: left; width: 25px; height: 25px; margin-right: 6px; border: 1.5px solid currentColor; border-radius: 50%;
-  text-align: center; line-height: 25px; font-size: 13pt; font-weight: bold; }}
-.rating .label {{ font-size: 10pt; font-weight: bold; }}
-.rating p {{ margin: 3px 0 0; font-size: 5.8pt; line-height: 1.25; color: #4d463c; }}
-.scale {{ font: 5.2pt/1.2 Arial, sans-serif; color: #8a8274; }}
-.targets {{ display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 3px; }}
-.targets div {{ border: 1px solid #d5cfc2; padding: 2px; text-align: center; }}
-.targets .mid {{ border: 1.5px solid #14324d; background: #f3f5f7; }}
-.targets span {{ display: block; font: 5.2pt/1.2 Arial, sans-serif; text-transform: uppercase; color: #7a7264; }}
-.targets strong {{ font-size: 9pt; }}
-.targets .mid strong {{ font-size: 10.5pt; }}
 .small {{ margin: 2px 0 0; font: 5.4pt/1.25 Arial, sans-serif; color: #8a8274; }}
 table {{ width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }}
 .mini th, .mini td {{ padding: 1px 2px; border-bottom: 1px solid #e2ddd1; text-align: right; font-size: 6.4pt; }}
 .mini th {{ font: 600 5.4pt/1.2 Arial, sans-serif; text-transform: uppercase; color: #7a7264; }}
 .mini th:first-child, .mini td:first-child {{ text-align: left; }}
-.mini tr.base td {{ background: #f3f5f7; font-weight: bold; }}
-.mini td:first-child {{ text-transform: capitalize; }}
-.business p {{ margin: 0 0 3px; font-size: 6.6pt; line-height: 1.26; color: #3a352d; }}
-.business .kv {{ display: flex; justify-content: space-between; border-bottom: 1px dotted #d8d2c5; font-size: 6.2pt; padding: 1px 0; }}
-.notes {{ margin: 0; padding-left: 11px; }}
-.notes li, ol.foot li {{ font: 5.6pt/1.22 Arial, sans-serif; color: #5f574b; margin-bottom: .5px; }}
+.story p {{ margin: 0 0 3px; font-size: 6.4pt; line-height: 1.24; color: #3a352d; }}
+.story .kv {{ display: flex; justify-content: space-between; border-bottom: 1px dotted #d8d2c5; font-size: 6.2pt; padding: 1px 0; }}
+.timeline {{ list-style: none; margin: 0 0 3px; padding: 0; }}
+.timeline li {{ display: grid; grid-template-columns: 24px 1fr; gap: 4px; padding-bottom: 2px; }}
+.timeline .yr {{ font: 700 5.4pt/1.3 Arial, sans-serif; color: #14324d; background: #e8edf1; border: .5px solid #b9c6d2;
+  text-align: center; align-self: start; }}
+.timeline p {{ margin: 0; font-size: 6pt; line-height: 1.22; color: #3a352d; }}
+.story a {{ color: #14324d; }}
+ol.foot li {{ font: 5.6pt/1.22 Arial, sans-serif; color: #5f574b; margin-bottom: .5px; }}
 ol.foot {{ margin: 0; padding-left: 11px; }}
 .disc {{ margin: 3px 0 0; border-top: 1px solid #d5cfc2; padding-top: 2px; font: 5.2pt/1.22 Arial, sans-serif; color: #8a8274; }}
 main h2 {{ font-size: 9.5pt; letter-spacing: .02em; text-transform: none; color: #1b1917; margin: 0 0 2px; }}
@@ -318,13 +305,10 @@ main h2 {{ font-size: 9.5pt; letter-spacing: .02em; text-transform: none; color:
 .grid thead th {{ font: 600 5.6pt/1.2 Arial, sans-serif; color: #4d463c; background: #f5f1e8; border-bottom: 1px solid #b9b2a4; }}
 .grid th.label {{ width: 25%; text-align: left; }}
 .grid th.group {{ text-align: center; border-left: 1px solid #d5cfc2; }}
-.grid th.proj {{ background: #f7efdc; border-left: 1px solid #e0d3b4; }}
 .grid td.label {{ text-align: left; font-size: 6.5pt; }}
 .grid tr.block td {{ background: #e9edf1; font: 700 5.4pt/1.2 Arial, sans-serif; text-transform: uppercase;
   letter-spacing: .07em; color: #14324d; text-align: left; border-bottom: 1px solid #b9b2a4; }}
 .grid tr.block td:last-child {{ text-transform: none; text-align: right; font-weight: normal; color: #7a7264; }}
-.grid td.proj {{ background: #fbf6ea; border-left: 1px solid #eee2c6; }}
-.grid td.muted {{ color: #b3ac9e; }}
 .grid th.interim {{ color: #a2592a; }}
 .foot-note {{ margin: 2px 0 0; font: 5.2pt/1.25 Arial, sans-serif; color: #8a8274; }}
 footer {{ display: flex; justify-content: space-between; margin-top: 5px; padding-top: 2px; border-top: 1px solid #b9b2a4;
@@ -345,42 +329,28 @@ footer {{ display: flex; justify-content: space-between; margin-top: 5px; paddin
 <div class="body">
   <aside>
     <section><h2>Valuation snapshot</h2><div class="stats">{valuation_html}</div></section>
-    <section class="rating"><h2>Our rating</h2>
-      <div class="circle">{rating if rating else '—'}</div>
-      <div class="label">{_e(target.get('rating_label') or 'Not rated')}</div>
-      <div class="small">3-yr annualized TSR {_signed(target.get('annualized_return_pct'))} · confidence {_e(target.get('confidence') or '—')}</div>
-      <p>{_e(target.get('rating_reason') or 'Model blend of historical EPS growth, a Gordon-growth P/E band and dividends.')}</p>
-      <div class="scale">1 Top Pick · 2 Attractive · 3 Neutral · 4 Cautious · 5 Avoid</div>
-    </section>
-    <section><h2>3-year target range</h2>
-      <div class="targets"><div><span>Low</span><strong>{_num(target.get('low'))}</strong></div>
-        <div class="mid"><span>Base</span><strong>{_num(target.get('mid'))}</strong></div>
-        <div><span>High</span><strong>{_num(target.get('high'))}</strong></div></div>
-      <p class="small">{_e(trading)} · P/E band {_num((valuation.get('pe_band_model') or [None])[0], 1)}–{_num((valuation.get('pe_band_model') or [None, None])[1], 1)}</p>
-    </section>
-    <section><h2>Scenario assumptions</h2>
-      <table class="mini"><thead><tr><th>Scenario</th><th>EPS g</th><th>3y EPS</th><th>Price</th></tr></thead><tbody>{scenario_rows}</tbody></table>
-      <p class="small">Payout {_pct(assumptions.get('payout_used_pct'), 0)}{' (assumed)' if assumptions.get('payout_assumed') else ''} · terminal g {_pct(assumptions.get('terminal_growth_pct'), 0)}</p>
-    </section>
+    <section><h2>Growth rates</h2><table class="mini"><thead><tr><th>Metric</th><th>1Y</th><th>3Y</th><th>5Y</th><th>10Y</th></tr></thead><tbody>{growth_rows}</tbody></table>
+      <p class="small">Geometric CAGR; requires positive endpoints.</p></section>
   </aside>
   <main>
-    <div class="main-head"><h2>Ten-year record &amp; projection</h2><span>Statement currency: {_e(currency)} millions</span></div>
+    <div class="main-head"><h2>Ten-year record</h2><span>Statement currency: {_e(currency)} millions (per-share in {_e(currency)})</span></div>
     <table class="grid"><thead>
-      <tr><th class="label" rowspan="2">Line item</th><th class="group" colspan={len(years)}>Fiscal year</th><th class="group proj" colspan={len(projections)}>Projection (base)</th></tr>
-      <tr>{year_heads}{proj_heads}</tr>
+      <tr><th class="label" rowspan="2">Line item</th><th class="group" colspan={len(years)}>Fiscal year</th></tr>
+      <tr>{year_heads}</tr>
     </thead><tbody>{''.join(table_rows)}</tbody></table>
-    <p class="foot-note">† Interim-only period shown as n/a. Projections use base-case EPS growth and a model P/E; they are not company guidance.</p>
+    <p class="foot-note">† Interim-only period: shown as n/a and not interpolated. Figures are as reported in the statement source; no forecasts or model estimates are included.</p>
   </main>
   <aside>
-    <section><h2>Growth rates</h2><table class="mini"><thead><tr><th>Metric</th><th>1Y</th><th>3Y</th><th>5Y</th><th>10Y</th></tr></thead><tbody>{growth_rows}</tbody></table></section>
-    <section class="business"><h2>Business</h2><p>{summary}</p>
+    <section class="story"><h2>History &amp; development</h2>
+      {'<ul class="timeline">' + timeline_html + '</ul>' if timeline_html else '<p>No published history available for this issuer yet.</p>'}
+      {story_paragraphs}
       <div class="kv"><span>Industry</span><b>{_e(business.get('industry') or '–')}</b></div>
       <div class="kv"><span>Employees</span><b>{emp_text}</b></div>
       <div class="kv"><span>Website</span><b>{_e(business.get('website') or '–')}</b></div>
+      <p class="small">{source_note}</p>
     </section>
-    {missing_html}
     <section><h2>Footnotes</h2><ol class="foot">{footnotes}</ol>
-      <p class="disc">Prepared from public filings and Yahoo Finance quotes. Figures are in {_e(currency)} unless stated; prices in {_e(trading)}. Model outputs are estimates, not investment advice. Rating scale and layout are COMLB's own; no Value Line marks or rankings are used.</p>
+      <p class="disc">Prepared from public filings and Yahoo Finance quotes. Figures are in {_e(currency)} unless stated; prices in {_e(trading)}. History narrative is summarised from public sources and is not investment advice. Layout is COMLB's own and is not affiliated with Value Line; no Value Line logo, trade dress or ranking names are used.</p>
     </section>
   </aside>
 </div>
@@ -453,20 +423,40 @@ def _fallback_pdf(report: Dict[str, Any]) -> bytes:
     meta = report.get("meta") or {}
     quote = report.get("quote") or {}
     valuation = report.get("valuation") or {}
-    target = valuation.get("target") or {}
+    story = report.get("story") or {}
+    history = report.get("history") or {}
+    years = history.get("fiscal_years") or []
+    currency = meta.get("reporting_currency") or "USD"
     lines: List[str] = [
         f"{meta.get('name') or ''} ({meta.get('ticker') or ''})",
         f"Price: {_num(quote.get('price'))} {meta.get('trading_currency') or ''}   "
         f"Market cap: {_compact(quote.get('market_cap'), meta.get('trading_currency') or '')}",
         f"P/E {_num(valuation.get('pe'), 1)}   P/B {_num(valuation.get('pb'), 2)}   "
-        f"Yield {_pct(valuation.get('dividend_yield'))}   Rating {target.get('rating') or 'NR'} "
-        f"({target.get('rating_label') or 'Not rated'})",
-        f"3-yr target: low {_num(target.get('low'))} / base {_num(target.get('mid'))} / high {_num(target.get('high'))}",
+        f"Yield {_pct(valuation.get('dividend_yield'))}",
         "",
-        f"Fiscal years: {', '.join(str(y) for y in (report.get('history') or {}).get('fiscal_years') or [])}",
-        "",
-        "Generated by COMLB. Headless Chromium was unavailable; this is a text fallback.",
+        f"Fiscal years: {', '.join(str(y) for y in years)}",
     ]
+    if years:
+        for label, source, key in (
+            ("Revenue", "income", "revenue"),
+            ("EPS", "per_share", "eps"),
+            ("DPS", "per_share", "dps"),
+        ):
+            series = (history.get(source) or {}).get(key) or []
+            if series and series[0] is not None and series[-1] is not None:
+                lines.append(
+                    f"{label} {years[0]}: {_num(series[0])} -> {years[-1]}: {_num(series[-1])}"
+                    + (f" ({currency} millions)" if label == "Revenue" else f" ({currency} per share)")
+                )
+    lines.extend(["", "History & development:"])
+    for item in (story.get("milestones") or [])[:6]:
+        lines.extend(textwrap.wrap(f"{item.get('year')}: {item.get('text')}", width=110)[:2])
+    lines.extend(
+        [
+            "",
+            "Generated by COMLB. Headless Chromium was unavailable; this is a text fallback.",
+        ]
+    )
     for footnote in (report.get("footnotes") or [])[:4]:
         lines.extend(textwrap.wrap(str(footnote), width=110)[:3])
     content_lines = ["BT", "/F1 10 Tf", "40 570 Td", "14 TL"]

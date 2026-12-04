@@ -182,7 +182,8 @@ def test_aapl_full_report(aapl_metrics):
     assert report["valuation"]["pb"] is not None
     assert report["valuation"]["target"]["rating"] in (1, 2, 3, 4, 5)
     assert report["valuation"]["target"]["annualized_return_pct"] is not None
-    assert any("1 = Top Pick" in note for note in report["footnotes"])
+    assert any("History & development" in note for note in report["footnotes"])
+    assert report["story"]["milestones"]
 
 
 def test_jpm_bank_template(jpm_metrics):

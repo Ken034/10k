@@ -1,4 +1,4 @@
-import { fmtMillions, fmtNum, fmtPct, fmtPrice } from './format'
+import { fmtMillions, fmtNum, fmtPct } from './format'
 
 const INDUSTRIAL_INCOME = [
   { label: 'Revenue', source: 'income', key: 'revenue', kind: 'money' },
@@ -33,8 +33,8 @@ const FINANCIAL_INCOME = [
 ]
 
 const PER_SHARE = [
-  { label: 'Earnings per share', key: 'eps', kind: 'num', proj: 'eps' },
-  { label: 'Dividends per share', key: 'dps', kind: 'num', proj: 'dps' },
+  { label: 'Earnings per share', key: 'eps', kind: 'num' },
+  { label: 'Dividends per share', key: 'dps', kind: 'num' },
   { label: 'Book value per share', key: 'bvps', kind: 'num' },
   { label: 'Sales per share', key: 'sales_ps', kind: 'num' },
   { label: 'Cash flow per share', key: 'cfps', kind: 'num' },
@@ -45,7 +45,6 @@ function formatCell(value, kind, annual = true) {
   if (value === null || value === undefined) return '–'
   if (kind === 'money') return fmtMillions(value)
   if (kind === 'pct') return fmtPct(value)
-  if (kind === 'price') return fmtPrice(value)
   return fmtNum(value, 2)
 }
 
@@ -56,20 +55,18 @@ function readValue(history, row, index) {
 }
 
 export default function FinancialGrid({ report }) {
-  const { history, meta, valuation } = report
+  const { history, meta } = report
   const years = history.fiscal_years || []
   const annualFlags = history.annual_flags || years.map(() => true)
-  const projections = valuation.projection_years || []
   const incomeRows = meta.sector === 'bank' ? FINANCIAL_INCOME : INDUSTRIAL_INCOME
   const currency = meta.reporting_currency || 'USD'
 
   return (
     <section className="report-grid-wrap">
       <div className="report-grid-head">
-        <h2>Ten-year record &amp; projection</h2>
+        <h2>Ten-year record</h2>
         <span>
-          Statement currency: {currency} millions (per-share in {currency}); projections in{' '}
-          {currency} per share
+          Statement currency: {currency} millions (per-share in {currency})
         </span>
       </div>
 
@@ -82,9 +79,6 @@ export default function FinancialGrid({ report }) {
             <th colSpan={years.length} className="group-head">
               Fiscal year
             </th>
-            <th colSpan={projections.length} className="group-head group-head-proj">
-              Projection (base)
-            </th>
           </tr>
           <tr>
             {years.map((year, index) => (
@@ -93,17 +87,12 @@ export default function FinancialGrid({ report }) {
                 {annualFlags[index] === false ? <sup>†</sup> : null}
               </th>
             ))}
-            {projections.map((row) => (
-              <th key={row.year} className="proj-head">
-                {row.year}E
-              </th>
-            ))}
           </tr>
         </thead>
         <tbody>
           <tr className="block-row">
             <td>Per share</td>
-            <td colSpan={years.length + projections.length}>({currency} per share)</td>
+            <td colSpan={years.length}>({currency} per share)</td>
           </tr>
           {PER_SHARE.map((row) => (
             <tr key={row.key}>
@@ -111,17 +100,12 @@ export default function FinancialGrid({ report }) {
               {years.map((year, index) => (
                 <td key={year}>{formatCell(history.per_share?.[row.key]?.[index], row.kind, annualFlags[index])}</td>
               ))}
-              {projections.map((proj) => (
-                <td key={`${row.key}-${proj.year}`} className="proj-cell">
-                  {formatCell(proj[row.proj], row.kind)}
-                </td>
-              ))}
             </tr>
           ))}
 
           <tr className="block-row">
             <td>{meta.sector === 'bank' ? 'Financial statement' : 'Income & cash flow'}</td>
-            <td colSpan={years.length + projections.length}>({currency} millions unless noted)</td>
+            <td colSpan={years.length}>({currency} millions unless noted)</td>
           </tr>
           {incomeRows.map((row) => (
             <tr key={`${row.source}-${row.key}`}>
@@ -129,48 +113,14 @@ export default function FinancialGrid({ report }) {
               {years.map((year, index) => (
                 <td key={year}>{formatCell(readValue(history, row, index), row.kind, annualFlags[index])}</td>
               ))}
-              {projections.map((proj) => (
-                <td key={`${row.key}-${proj.year}`} className="proj-cell" />
-              ))}
             </tr>
           ))}
-
-          <tr className="block-row">
-            <td>Valuation</td>
-            <td colSpan={years.length + projections.length}>({meta.trading_currency} per share)</td>
-          </tr>
-          <tr>
-            <td className="row-label">Price (model)</td>
-            {years.map((year) => (
-              <td key={year} className="muted">
-                –
-              </td>
-            ))}
-            {projections.map((proj) => (
-              <td key={`price-${proj.year}`} className="proj-cell">
-                {formatCell(proj.price, 'price')}
-              </td>
-            ))}
-          </tr>
-          <tr>
-            <td className="row-label">P/E (model)</td>
-            {years.map((year) => (
-              <td key={year} className="muted">
-                –
-              </td>
-            ))}
-            {projections.map((proj) => (
-              <td key={`pe-${proj.year}`} className="proj-cell">
-                {formatCell(proj.pe, 'num')}
-              </td>
-            ))}
-          </tr>
         </tbody>
       </table>
 
       <p className="report-grid-foot">
-        † Interim-only period: shown as n/a and not interpolated. Projection columns use the base-case EPS
-        growth rate and a model P/E; they are not company guidance.
+        † Interim-only period: shown as n/a and not interpolated. Figures are as reported in the statement
+        source; no forecasts or model estimates are included.
       </p>
     </section>
   )
