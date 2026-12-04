@@ -74,11 +74,15 @@ export default function DetailRail({ report }) {
         </div>
         {story?.url ? (
           <p className="report-note">
-            Narrative source:{' '}
+            Text adapted from{' '}
             <a href={story.url} target="_blank" rel="noreferrer">
               {story.source || 'Wikipedia'}
             </a>
-            . Milestones summarised from the published history and COMLB research notes.
+            , licensed under{' '}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">
+              CC BY-SA 4.0
+            </a>
+            ; contributors listed in the article history. Edited by COMLB.
           </p>
         ) : (
           <p className="report-note">Milestones summarised from COMLB research notes and the statement record.</p>

@@ -167,7 +167,7 @@ export default function CompanyPage() {
                     className="inline-flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-sm font-medium text-amber-200 hover:bg-amber-500/20 transition-colors"
                   >
                     <FileText className="w-4 h-4" />
-                    Value Line-style report
+                    COMLB company report
                   </button>
                 </div>
               </div>

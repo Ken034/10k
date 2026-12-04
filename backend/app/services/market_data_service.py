@@ -65,15 +65,29 @@ def _cache_set(cache: Dict[str, tuple], key: str, value):
         cache[key] = (time.time(), value)
 
 
-def _pct(value: Any) -> Optional[float]:
-    """Normalize a yield that may be a fraction (0.0042) or a percent (0.42)."""
+def _pct(value: Any, cross_check: Optional[float] = None) -> Optional[float]:
+    """Normalize a provider yield of unknown scale to a fraction (0.0042 = 0.42%).
+
+    Providers are inconsistent: yfinance ``dividendYield`` arrives as a percent
+    (0.31 = 0.31%) while ``trailingAnnualDividendYield`` and our own
+    rate/price fallback arrive as fractions. Scale cannot be inferred from
+    magnitude alone, so when ``cross_check`` (dividend_rate / price, an
+    unambiguous fraction) is available it decides the unit.
+    """
     try:
         v = float(value)
     except (TypeError, ValueError):
         return None
-    if v > 1:
-        v = v / 100.0
-    return v if v >= 0 else None
+    if v != v or v < 0:
+        return None
+    if cross_check and cross_check > 0:
+        tol = max(0.0025, 0.25 * cross_check)
+        if abs(v - cross_check) <= tol:
+            return v
+        if abs(v / 100.0 - cross_check) <= tol:
+            return v / 100.0
+        return v / 100.0 if v > 1 else v
+    return v / 100.0 if v > 1 else v
 
 
 def _num(value: Any) -> Optional[float]:
@@ -174,6 +188,12 @@ def _fetch_quote(ticker: str) -> Dict[str, Any]:
             except Exception:
                 shares = None
 
+        rate = _num(info.get("dividendRate")) or _num(info.get("trailingAnnualDividendRate"))
+        cross_check = rate / price if rate and price else None
+        dy = _pct(info.get("dividendYield"), cross_check)
+        if dy is None:
+            dy = _pct(info.get("trailingAnnualDividendYield"), cross_check)
+
         history: Dict[str, Any] = {}
         if price is None or not info.get("fiftyTwoWeekHigh") or not info.get("currency"):
             history = _history_snapshot(stock)
@@ -195,9 +215,8 @@ def _fetch_quote(ticker: str) -> Dict[str, Any]:
                 "shares_outstanding": shares,
                 "trailing_pe": _num(info.get("trailingPE")),
                 "trailing_eps": _num(info.get("trailingEps")),
-                "dividend_rate": _num(info.get("dividendRate"))
-                or _num(info.get("trailingAnnualDividendRate")),
-                "dividend_yield": _pct(info.get("dividendYield")),
+                "dividend_rate": rate,
+                "dividend_yield": dy,
                 "beta": _num(info.get("beta")),
                 "week52_high": _num(info.get("fiftyTwoWeekHigh"))
                 or _num(history.get("week52_high")),

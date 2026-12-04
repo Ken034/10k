@@ -77,7 +77,7 @@ export default function WatchlistPage() {
           <div className="flex-1 min-w-[200px]">
             <h1 className="text-2xl font-semibold text-slate-100">My watchlist</h1>
             <p className="text-sm text-slate-500">
-              {account ? `Signed in as ${account.email}` : 'Annual-report alerts for the companies you follow.'}
+              {account ? `Signed in as ${account.email}` : 'Save the companies you research. Email alerts are coming soon.'}
             </p>
           </div>
           {account ? (
@@ -94,7 +94,7 @@ export default function WatchlistPage() {
 
         {welcome ? (
           <div className="mb-5 rounded-xl border border-emerald-700/50 bg-emerald-900/20 px-4 py-3 text-sm text-emerald-200">
-            You are signed in. Follow a company to get an email when its next annual report is published.
+            You are signed in. Save companies to your watchlist — email alerts are coming soon and are not yet active.
           </div>
         ) : null}
 
@@ -111,9 +111,9 @@ export default function WatchlistPage() {
         ) : items.length === 0 ? (
           <div className="rounded-2xl border border-slate-800 bg-slate-900 p-10 text-center">
             <Bell className="w-10 h-10 text-slate-600 mx-auto mb-4" />
-            <p className="text-slate-200 font-medium">No companies followed yet</p>
+            <p className="text-slate-200 font-medium">No companies saved yet</p>
             <p className="text-sm text-slate-500 mt-1 mb-5">
-              Open any company or one-page report and choose “Follow annual report”.
+              Open any company or one-page report and choose “Save to watchlist”.
             </p>
             <Link
               to="/"
@@ -162,7 +162,7 @@ export default function WatchlistPage() {
                   className="inline-flex items-center gap-2 rounded-xl border border-slate-700 px-3 py-2 text-sm text-slate-300 hover:border-rose-700 hover:text-rose-300 disabled:opacity-60"
                 >
                   <Trash2 className="w-4 h-4" />
-                  {busyTicker === item.ticker ? 'Removing…' : 'Unfollow'}
+                  {busyTicker === item.ticker ? 'Removing…' : 'Remove'}
                 </button>
               </li>
             ))}

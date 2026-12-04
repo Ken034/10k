@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /watchlist
+
+Sitemap: https://www.comlb29.com/sitemap.xml

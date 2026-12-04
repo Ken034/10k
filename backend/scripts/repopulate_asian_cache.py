@@ -8,6 +8,7 @@ production database; the API serves those rows without a restart.
     DATABASE_URL=postgresql://... python backend/scripts/repopulate_asian_cache.py
 """
 import argparse
+import asyncio
 import sys
 import time
 from pathlib import Path
@@ -49,6 +50,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tickers", help="Comma-separated tickers; defaults to the directory")
     parser.add_argument("--force", action="store_true", help="Refetch even when the cache row is fresh")
+    parser.add_argument("--asian-only", action="store_true", help="Skip the popular-US pre-warm step")
     args = parser.parse_args()
 
     tickers = [t.strip().upper() for t in args.tickers.split(",")] if args.tickers else directory_tickers()
@@ -65,8 +67,16 @@ def main():
     print(f"done: {len(tickers) - len(failures)} served, {len(failures)} failed")
     if failures:
         print("failed: " + ", ".join(failures))
-        return 1
-    return 0
+
+    us_failed = False
+    if not args.asian_only:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from prewarm_reports import POPULAR_US, run as prewarm_us
+
+        print("pre-warming popular US statement caches")
+        us_failed = asyncio.run(prewarm_us(POPULAR_US)) != 0
+
+    return 1 if failures or us_failed else 0
 
 
 if __name__ == "__main__":

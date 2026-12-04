@@ -11,6 +11,7 @@ import {
   ZoomOut,
 } from 'lucide-react'
 import { fetchReport } from '../services/api'
+import { track } from '../services/analytics'
 import FollowButton from '../components/FollowButton'
 import ReportHeader from '../components/report/ReportHeader'
 import SnapshotRail from '../components/report/SnapshotRail'
@@ -59,7 +60,10 @@ export default function ReportPage() {
     setError(null)
     fetchReport(ticker)
       .then((res) => {
-        if (active) setReport(res.data)
+        if (active) {
+          setReport(res.data)
+          track('report_opened', { ticker, market: res.data?.meta?.exchange || 'US' })
+        }
       })
       .catch((err) => {
         if (active) setError(err.response?.data?.detail || 'Failed to load the report')
@@ -238,7 +242,10 @@ export default function ReportPage() {
           <button
             type="button"
             className="report-print-btn"
-            onClick={() => window.print()}
+            onClick={() => {
+              track('report_printed', { ticker })
+              window.print()
+            }}
             disabled={!report}
           >
             <Printer className="h-4 w-4" />
@@ -306,6 +313,18 @@ export default function ReportPage() {
       <p className="report-zoom-hint report-no-print">
         Fine print too small? Zoom with the controls above, Ctrl/⌘ + scroll over the sheet, or press
         + / − / 0. F toggles full screen. Printing always uses the original one-page scale.
+      </p>
+
+      <p className="report-zoom-hint report-no-print">
+        Spotted a wrong number?{' '}
+        <a
+          href="https://docs.google.com/forms/d/e/1FAIpQLSeXqA3Ty2vS4NKAMKVIJ0cq-17-a92GZF9xwoAsl7jkIQlshg/viewform?usp=publish-editor"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Tell us
+        </a>{' '}
+        — data-accuracy reports help every reader.
       </p>
     </div>
   )

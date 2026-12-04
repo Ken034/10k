@@ -1,8 +1,15 @@
 import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Mail } from 'lucide-react'
 import SearchBar from '../components/SearchBar'
 import { warmUpBackend } from '../services/api'
+import { track } from '../services/analytics'
+
+const SAMPLES = [
+  { ticker: 'AAPL', label: 'Apple', market: 'US' },
+  { ticker: '0700.HK', label: 'Tencent', market: 'HK' },
+  { ticker: '600519.SS', label: 'Kweichow Moutai', market: 'CN' },
+]
 
 export default function LandingPage() {
   const navigate = useNavigate()
@@ -18,18 +25,42 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 relative">
-      <div className="text-center mb-10">
-        <h1 className="text-4xl md:text-5xl font-bold text-slate-100 mb-4">
-          COMLB Search
+      <div className="text-center mb-10 max-w-2xl">
+        <span className="inline-block rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-emerald-300 mb-4">
+          Free beta
+        </span>
+        <h1 className="text-3xl md:text-4xl font-bold text-slate-100 mb-4">
+          Research US, Hong Kong and China stocks in one place
         </h1>
-        <p className="text-lg text-slate-400 max-w-xl mx-auto">
-          Access audited financial statements for companies listed on US, Hong Kong, and China stock exchanges. Search by ticker or company name.
+        <p className="text-lg text-slate-400 mx-auto">
+          Explore up to ten years of financial history, company milestones and peer comparisons.
+          Open a printable company report — no account required.
         </p>
       </div>
 
       <div className="w-full max-w-2xl">
         <SearchBar onSearch={handleSearch} />
       </div>
+
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-sm">
+        <span className="text-slate-500">Try a sample report:</span>
+        {SAMPLES.map((sample) => (
+          <Link
+            key={sample.ticker}
+            to={`/company/${sample.ticker}/report`}
+            onClick={() => track('sample_report_clicked', { ticker: sample.ticker, market: sample.market })}
+            className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-slate-200 hover:border-blue-500/50 hover:text-blue-300 transition-colors"
+          >
+            {sample.label} <span className="text-slate-500 font-mono text-xs">{sample.ticker}</span>
+          </Link>
+        ))}
+      </div>
+
+      <p className="mt-10 max-w-2xl text-center text-xs text-slate-600">
+        Sources: U.S. SEC EDGAR · Yahoo Finance · AKShare (HKEX/CNINFO/Eastmoney public sources) ·
+        Wikipedia (CC BY-SA 4.0) · Frankfurter / ECB exchange rates.
+        Informational purposes only — not investment advice.
+      </p>
 
       {/* Contact Us */}
       <a

@@ -635,7 +635,7 @@ def build_report(
             footnotes.append(
                 f"Statements are in {reporting_currency}; price/market cap are in {trading_currency}. "
                 f"FX used: 1 {reporting_currency} = {round(fx_to_trading, 4)} {trading_currency}. "
-                "DPS converted at the current cross rate."
+                "DPS converted at the current cross rate. Exchange rates: Frankfurter / ECB reference rates."
             )
         else:
             footnotes.append(
@@ -653,13 +653,20 @@ def build_report(
         footnotes.append("Financial-sector template: assets, loans and net interest income replace industrial revenue lines where available.")
     if story.get("url"):
         footnotes.append(
-            "History & development is summarised from the published Wikipedia history and COMLB research notes; "
-            "milestones are editorial selections, not company guidance."
+            "History & development text is adapted from the published Wikipedia article, licensed under "
+            "CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0); contributors are listed in the article "
+            "history. Edited by COMLB; milestones are editorial selections, not company guidance."
         )
     else:
         footnotes.append(
             "History & development milestones are summarised from COMLB research notes and the statement record."
         )
+    if ticker.upper().endswith((".HK", ".SS", ".SZ")):
+        footnotes.append(
+            "Fundamentals via AKShare (HKEX/CNINFO/Eastmoney public sources); quote data: Yahoo Finance."
+        )
+    else:
+        footnotes.append("Source: U.S. SEC EDGAR. Quote data: Yahoo Finance.")
     if any(flag is False for flag in year_is_annual):
         footnotes.append("Interim-only periods are shown as n/a and are not interpolated.")
     footnotes.extend(extra_notes or [])

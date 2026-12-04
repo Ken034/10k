@@ -241,8 +241,9 @@ def render_report_html(report: Dict[str, Any]) -> str:
         story_paragraphs = f"<p>{_e(_clamp(story['intro'], 420))}</p>"
     if story.get("url"):
         source_note = (
-            f'Narrative source: <a href="{_e(story["url"])}">{_e(story.get("source") or "Wikipedia")}</a>. '
-            "Milestones summarised from the published history and COMLB research notes."
+            f'Text adapted from <a href="{_e(story["url"])}">{_e(story.get("source") or "Wikipedia")}</a>, '
+            'licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; '
+            "contributors listed in the article history. Edited by COMLB."
         )
     else:
         source_note = "Milestones summarised from COMLB research notes and the statement record."

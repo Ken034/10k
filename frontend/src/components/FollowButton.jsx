@@ -69,7 +69,7 @@ export default function FollowButton({ ticker, companyName, variant = 'amber', c
     }
   }
 
-  const label = following ? 'Following annual report' : 'Follow annual report'
+  const label = following ? 'Saved to watchlist' : 'Save to watchlist'
   const classes = variant === 'report' ? className : `${VARIANTS[variant] || VARIANTS.amber} ${className}`
 
   return (
@@ -77,7 +77,7 @@ export default function FollowButton({ ticker, companyName, variant = 'amber', c
       type="button"
       onClick={handleClick}
       disabled={busy || authed === null}
-      title={error || (authed === false ? 'Sign in to follow annual reports' : label)}
+      title={error || (authed === false ? 'Sign in to save to your watchlist' : 'Email alerts coming soon — watchlist saving is active')}
       className={classes}
     >
       {following ? <Check className="w-4 h-4" /> : <Bell className="w-4 h-4" />}
