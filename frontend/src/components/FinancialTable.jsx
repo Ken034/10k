@@ -129,8 +129,8 @@ export default function FinancialTable({ rows, companyName, ticker, marketCap, c
       <div className="rounded-xl border border-slate-700 overflow-x-auto">
         <table className="w-full min-w-[900px] border-collapse">
           <thead>
-            <tr className="bg-slate-800/80">
-              <th className="text-left text-sm font-semibold text-slate-300 px-4 py-3 border-b border-slate-700 sticky left-0 bg-slate-800/80 z-10">
+            <tr className="bg-slate-800">
+              <th className="text-left text-sm font-semibold text-slate-300 px-3 sm:px-4 py-3 border-b border-r border-slate-700 sticky left-0 bg-slate-800 z-10">
                 Metric
               </th>
               {years.map(year => (
@@ -142,8 +142,12 @@ export default function FinancialTable({ rows, companyName, ticker, marketCap, c
           </thead>
           <tbody>
             {displayRows.map((row, idx) => (
-              <tr key={idx} className={idx % 2 === 0 ? 'bg-slate-900' : 'bg-slate-900/60'}>
-                <td className="px-4 py-3 font-medium text-slate-200 border-b border-slate-800 text-sm whitespace-nowrap sticky left-0 bg-inherit z-10">
+              <tr key={idx} className={idx % 2 === 0 ? 'bg-slate-900' : 'bg-[#0d1528]'}>
+                <td
+                  className={`px-3 sm:px-4 py-3 font-medium text-slate-200 border-b border-r border-slate-700 text-[13px] sm:text-sm whitespace-nowrap sticky left-0 z-10 ${
+                    idx % 2 === 0 ? 'bg-slate-900' : 'bg-[#0d1528]'
+                  }`}
+                >
                   {row.metric_name}
                 </td>
                 {row.values.map((cell, i) => (
@@ -156,6 +160,9 @@ export default function FinancialTable({ rows, companyName, ticker, marketCap, c
           </tbody>
         </table>
       </div>
+      <p className="sm:hidden mt-2 text-xs text-slate-500">
+        Swipe sideways for all 10 years — the Metric column stays pinned.
+      </p>
     </div>
   )
 }
