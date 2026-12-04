@@ -633,10 +633,7 @@ def fetch_hk_stock_akshare(ticker: str, years: int = DISPLAY_YEARS) -> Optional[
             "exchange": "HKEX",
             "currency": info.get("currency") or get_currency(normalized),
         }
-        reporting_currency = (
-            _hk_reporting_currency(hk_code, info.get("financialCurrency"))
-            or profile["currency"]
-        )
+        reporting_currency = _hk_reporting_currency(hk_code, "HKD")
         market_cap = info.get("marketCap")
 
         # Detect if this is a financial industry company
