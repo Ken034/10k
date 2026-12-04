@@ -988,6 +988,14 @@ def _akshare_with_timeout(func, *args, timeout=AKSHARE_TIMEOUT, **kwargs):
         return None
 
 
+def _sina_statement(code: str, sheet: str, timeout: int = AKSHARE_TIMEOUT):
+    """AKShare 1.18 renamed the Sina report args: symbol->stock, indicator->symbol."""
+    import inspect
+    if "stock" in inspect.signature(ak.stock_financial_report_sina).parameters:
+        return _akshare_with_timeout(ak.stock_financial_report_sina, stock=code, symbol=sheet, timeout=timeout)
+    return _akshare_with_timeout(ak.stock_financial_report_sina, symbol=code, indicator=sheet, timeout=timeout)
+
+
 def fetch_china_stock_akshare(ticker: str, years: int = DISPLAY_YEARS, timeout: int = AKSHARE_TIMEOUT) -> Optional[Dict[str, Any]]:
     """Fetch China A-share data using AKShare (10+ years of data) with caching."""
     china_code = get_china_code(ticker)
@@ -1022,10 +1030,10 @@ def fetch_china_stock_akshare(ticker: str, years: int = DISPLAY_YEARS, timeout: 
 
         # Fetch income statement and balance sheet concurrently
         def fetch_income():
-            return _akshare_with_timeout(ak.stock_financial_report_sina, symbol=china_code, indicator="利润表", timeout=timeout)
+            return _sina_statement(china_code, "利润表", timeout)
 
         def fetch_balance():
-            return _akshare_with_timeout(ak.stock_financial_report_sina, symbol=china_code, indicator="资产负债表", timeout=timeout)
+            return _sina_statement(china_code, "资产负债表", timeout)
 
         print(f"Fetching AKShare financial reports for {china_code} (timeout={timeout}s)...")
         with ThreadPoolExecutor(max_workers=2) as executor:
