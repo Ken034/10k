@@ -389,6 +389,13 @@ def sector_label(sic=None, industry=None, sector_bucket=None) -> str:
     label = SECTOR_LABELS.get(group or "")
     if label:
         return label
+    bucket = str(sector_bucket or "").strip().lower()
+    if bucket in SECTOR_LABELS:
+        return SECTOR_LABELS[bucket]
+    if bucket in ("bank", "banking", "insurance"):
+        return "Financials"
+    if bucket in ("industrial", "industrials"):
+        return "Industrials"
     text = str(industry or "").strip()
     if text.lower() in _BUCKET_TOKENS:
         return _BUCKET_TOKENS[text.lower()]

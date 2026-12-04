@@ -58,6 +58,15 @@ async def get_report_for_ticker(session: AsyncSession, ticker: str) -> Optional[
         profile = data.get("profile") or {}
         trading = profile.get("currency") or quote.get("trading_currency")
         reporting = data.get("reporting_currency") or quote.get("reporting_currency") or trading
+        # Cached HK rows written before the currency fix default to HKD. Yahoo's
+        # financialCurrency still identifies mainland issuers that file in CNY,
+        # and Eastmoney never converts CNY statements, so trust that signal.
+        if (
+            _valid_currency(reporting) == "HKD"
+            and _valid_currency(quote.get("reporting_currency")) == "CNY"
+        ):
+            reporting = "CNY"
+            data["reporting_currency"] = "CNY"
         fx = await fx_to_trading(reporting, trading, quote.get("as_of"))
         return build_asia_report(ticker=ticker, data=data, quote=quote, fx_to_trading=fx)
 

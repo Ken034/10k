@@ -16,7 +16,7 @@ Conventions
 """
 from __future__ import annotations
 
-from app.services.peer_universe import sector_label as _sector_label
+from app.services.peer_universe import all_universe_by_ticker, sector_label as _sector_label
 
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Sequence
@@ -877,6 +877,8 @@ def build_asia_report(
 
     trading = (profile.get("currency") or quote.get("trading_currency") or "HKD").upper()
     reporting = (data.get("reporting_currency") or quote.get("reporting_currency") or trading).upper()
+    universe_entry = all_universe_by_ticker().get((profile.get("ticker") or ticker).upper()) or {}
+    sector_bucket = universe_entry.get("group") or data.get("sector") or "industrial"
     extra = list(extra_notes or [])
     if not data.get("metrics") and data.get("financial_table"):
         extra.append(
@@ -891,7 +893,7 @@ def build_asia_report(
         sector=data.get("sector") or "industrial",
         sector_label=_sector_label(
             industry=data.get("sector"),
-            sector_bucket="bank" if str(data.get("sector") or "").lower() in ("bank", "insurance") else "regular",
+            sector_bucket=sector_bucket,
         ),
         source="AKShare/Eastmoney + Yahoo Finance; quote from Yahoo Finance",
         fiscal_years=years,
