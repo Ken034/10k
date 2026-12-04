@@ -250,7 +250,7 @@ def render_report_html(report: Dict[str, Any]) -> str:
         missing_html = f"<section><h2>Data notes ({len(missing_keys)})</h2><ul class=notes>{items}</ul></section>"
 
     footnotes = "".join(f"<li>{_e(note)}</li>" for note in (report.get("footnotes") or [])[:5])
-    subtitle = f"{_e(meta.get('exchange') or '—')} · {_e(meta.get('ticker'))} · {'Financials' if sector == 'bank' else 'Industrials'}"
+    subtitle = f"{_e(meta.get('exchange') or '—')} · {_e(meta.get('ticker'))} · {_e(meta.get('sector_label') or ('Financials' if sector == 'bank' else 'Industrials'))}"
     if currency == trading:
         fx_note = "Price and statements aligned"
     else:

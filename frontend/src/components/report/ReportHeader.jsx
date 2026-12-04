@@ -20,7 +20,7 @@ export default function ReportHeader({ report }) {
           <span className="report-dot">·</span>
           <span className="report-ticker">{meta.ticker}</span>
           <span className="report-dot">·</span>
-          <span className="report-sector">{meta.sector === 'bank' ? 'Financials' : 'Industrials'}</span>
+          <span className="report-sector">{meta.sector_label || (meta.sector === 'bank' ? 'Financials' : 'Industrials')}</span>
         </div>
       </div>
 

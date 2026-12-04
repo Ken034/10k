@@ -351,6 +351,39 @@ def group_from_industry(industry: Optional[str]) -> Optional[str]:
     return None
 
 
+SECTOR_LABELS = {
+    "technology": "Technology",
+    "banks": "Financials",
+    "insurance": "Financials",
+    "healthcare": "Healthcare",
+    "energy": "Energy",
+    "telecom": "Communication Services",
+    "utilities": "Utilities",
+    "real_estate": "Real Estate",
+    "materials": "Materials",
+    "consumer": "Consumer",
+    "industrials": "Industrials",
+}
+
+
+def sector_label(sic=None, industry=None, sector_bucket=None) -> str:
+    """Human-readable sector for report headers.
+
+    Falls back to the raw industry string (Asian caches carry provider sector
+    names) and finally to the bank/industrial split the metric templates use.
+    """
+    group = group_from_sic(sic) or group_from_industry(industry)
+    label = SECTOR_LABELS.get(group or "")
+    if label:
+        return label
+    text = str(industry or "").strip()
+    if text:
+        return text[:40]
+    if str(sector_bucket or "").lower() in ("bank", "banking", "insurance"):
+        return "Financials"
+    return "Industrials"
+
+
 def universe_for(market: str) -> List[Dict[str, str]]:
     if market == "US":
         return US_UNIVERSE

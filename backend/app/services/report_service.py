@@ -16,6 +16,8 @@ Conventions
 """
 from __future__ import annotations
 
+from app.services.peer_universe import sector_label as _sector_label
+
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Sequence
 
@@ -303,6 +305,7 @@ def build_report(
     name: str,
     exchange: str,
     sector: str,
+    sector_label: Optional[str] = None,
     source: str,
     fiscal_years: List[int],
     series: Dict[str, List[Optional[float]]],
@@ -650,6 +653,7 @@ def build_report(
         "name": name,
         "exchange": exchange,
         "sector": sector,
+        "sector_label": sector_label or ("Financials" if sector == "bank" else "Industrials"),
         "sic": sic,
         "fiscal_year_end": None,
         "trading_currency": trading_currency,
@@ -824,6 +828,7 @@ def build_us_report(
         name=name,
         exchange=exchange or "US",
         sector="bank" if sector_bucket in ("banking", "insurance") else "industrial",
+        sector_label=_sector_label(sic=sic, sector_bucket=sector_bucket),
         source="SEC EDGAR XBRL; quote from Yahoo Finance",
         fiscal_years=years,
         series=series,
@@ -871,6 +876,10 @@ def build_asia_report(
         name=profile.get("name") or ticker.upper(),
         exchange=profile.get("exchange") or "Asia",
         sector=data.get("sector") or "industrial",
+        sector_label=_sector_label(
+            industry=data.get("sector"),
+            sector_bucket="bank" if str(data.get("sector") or "").lower() in ("bank", "insurance") else "regular",
+        ),
         source="AKShare/Eastmoney + Yahoo Finance; quote from Yahoo Finance",
         fiscal_years=years,
         series=series,
