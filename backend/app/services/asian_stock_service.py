@@ -109,6 +109,46 @@ def _init_china_cache_table() -> None:
         print(f"Failed to init asian_stock_cache table: {e}")
 
 
+def _entry_from_row(row):
+    """Turn one asian_stock_cache row into (ticker, naive cached_at, cache payload)."""
+    ticker, name, exchange, currency, market_cap, financial_data, cached_at = row
+    if isinstance(cached_at, str):
+        try:
+            cached_dt = datetime.fromisoformat(cached_at.replace("Z", "+00:00"))
+        except ValueError:
+            cached_dt = datetime.utcnow()
+    else:
+        cached_dt = cached_at or datetime.utcnow()
+    try:
+        parsed = json.loads(financial_data) if financial_data else []
+    except Exception:
+        parsed = []
+    if isinstance(parsed, dict):
+        financial_table = parsed.get("financial_table") or []
+        metrics = parsed.get("metrics")
+        reporting_currency = parsed.get("reporting_currency")
+        sector = parsed.get("sector")
+    else:
+        financial_table = parsed or []
+        metrics = None
+        reporting_currency = None
+        sector = None
+    data = {
+        "profile": {
+            "name": name,
+            "ticker": ticker,
+            "exchange": exchange,
+            "currency": currency,
+        },
+        "reporting_currency": reporting_currency,
+        "sector": sector,
+        "market_cap": market_cap,
+        "financial_table": financial_table,
+        "metrics": metrics,
+    }
+    return ticker, cached_dt.replace(tzinfo=None), data
+
+
 def _load_cache_from_db() -> None:
     """Load all cached China stock data from database on startup."""
     global _china_cache
@@ -121,43 +161,10 @@ def _load_cache_from_db() -> None:
             rows = cur.fetchall()
             with _china_cache_lock:
                 for row in rows:
-                    ticker, name, exchange, currency, market_cap, financial_data, cached_at = row
-                    try:
-                        if isinstance(cached_at, str):
-                            cached_dt = datetime.fromisoformat(cached_at.replace("Z", "+00:00"))
-                        else:
-                            cached_dt = cached_at
-                    except Exception:
-                        cached_dt = datetime.utcnow()
-                    age = datetime.utcnow() - cached_dt.replace(tzinfo=None)
+                    ticker, cached_dt, data = _entry_from_row(row)
+                    age = datetime.utcnow() - cached_dt
                     if age < timedelta(days=CHINA_CACHE_TTL_DAYS):
-                        parsed = json.loads(financial_data) if financial_data else []
-                        if isinstance(parsed, dict):
-                            financial_table = parsed.get("financial_table") or []
-                            metrics = parsed.get("metrics")
-                            reporting_currency = parsed.get("reporting_currency")
-                            sector = parsed.get("sector")
-                        else:
-                            financial_table = parsed or []
-                            metrics = None
-                            reporting_currency = None
-                            sector = None
-                        _china_cache[ticker] = {
-                            "data": {
-                                "profile": {
-                                    "name": name,
-                                    "ticker": ticker,
-                                    "exchange": exchange,
-                                    "currency": currency,
-                                },
-                                "reporting_currency": reporting_currency,
-                                "sector": sector,
-                                "market_cap": market_cap,
-                                "financial_table": financial_table,
-                                "metrics": metrics,
-                            },
-                            "cached_at": cached_dt.replace(tzinfo=None),
-                        }
+                        _china_cache[ticker] = {"data": data, "cached_at": cached_dt}
                     else:
                         if _is_postgres():
                             cur.execute("DELETE FROM asian_stock_cache WHERE ticker = %s", (ticker,))
@@ -906,8 +913,41 @@ def get_china_code(ticker: str) -> str:
     return ticker
 
 
+def _load_one_from_db(ticker: str) -> Optional[Dict[str, Any]]:
+    """Read a single ticker from the durable cache when it is absent from memory."""
+    try:
+        with _get_db_conn() as conn:
+            cur = conn.cursor()
+            if _is_postgres():
+                cur.execute(
+                    "SELECT ticker, name, exchange, currency, market_cap, financial_data, cached_at "
+                    "FROM asian_stock_cache WHERE ticker = %s",
+                    (ticker,),
+                )
+            else:
+                cur.execute(
+                    "SELECT ticker, name, exchange, currency, market_cap, financial_data, cached_at "
+                    "FROM asian_stock_cache WHERE ticker = ?",
+                    (ticker,),
+                )
+            row = cur.fetchone()
+    except Exception as e:
+        print(f"asian cache lookup failed for {ticker}: {e}")
+        return None
+    if not row:
+        return None
+    _, cached_dt, data = _entry_from_row(row)
+    if datetime.utcnow() - cached_dt >= timedelta(days=CHINA_CACHE_TTL_DAYS):
+        return None
+    with _china_cache_lock:
+        while len(_china_cache) >= 100:
+            del _china_cache[next(iter(_china_cache))]
+        _china_cache[ticker] = {"data": data, "cached_at": cached_dt}
+    return data
+
+
 def _get_asian_cache(ticker: str) -> Optional[Dict[str, Any]]:
-    """Get cached Asian stock data if not expired."""
+    """Get cached Asian stock data if not expired, falling back to the durable cache."""
     with _china_cache_lock:
         entry = _china_cache.get(ticker)
         if entry:
@@ -918,7 +958,8 @@ def _get_asian_cache(ticker: str) -> Optional[Dict[str, Any]]:
                 return entry.get("data")
             else:
                 del _china_cache[ticker]
-        return None
+    # Outside the lock: _load_one_from_db re-acquires it to store the row.
+    return _load_one_from_db(ticker)
 
 
 def _set_asian_cache(ticker: str, data: Dict[str, Any]) -> None:
