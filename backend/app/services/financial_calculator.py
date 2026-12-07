@@ -23,39 +23,102 @@ def compute_cagr(start_val: Optional[float], end_val: Optional[float], years: in
     return round((math.pow(end_val / start_val, 1.0 / years) - 1.0) * 100, 2)
 
 
-def normalize_for_stock_splits(shares: Dict[int, Optional[float]]) -> Dict[int, Optional[float]]:
-    """
-    Detect stock splits and normalize all share counts to the latest year's basis.
-    When XBRL data has mixed pre/post-split values (due to restated 10-K filings),
-    this detects outlier values and adjusts them to match the latest year.
-    """
-    valid = {fy: v for fy, v in shares.items() if v is not None and v > 0}
-    if len(valid) < 2:
-        return shares
+def _normalize_share_basis(raw: Dict[str, Dict[int, Optional[float]]],
+                           fiscal_years: List[int]) -> Dict[str, Dict[int, Optional[float]]]:
+    """Shares, EPS and DPS on one consistent basis (latest split, per-ADS where the filer quotes ADS).
 
-    sorted_years = sorted(valid.keys())
-    latest_fy = sorted_years[-1]
-    latest_val = valid[latest_fy]
-    if latest_val <= 0:
-        return shares
+    SEC restates comparatives for splits in newer filings while dropped-out years
+    keep as-reported values, so implied shares (net income / diluted EPS) jump by
+    the split factor at the restatement boundary. Detect those jumps and roll
+    every year forward. Filers quoting per-ADS EPS against ordinary-share counts
+    (e.g. BABA, 1 ADS = 8 shares) are detected from the same identity.
+    """
+    ni = raw.get("net_income", {})
+    eps_raw = raw.get("eps_diluted", {})
+    direct = raw.get("shares_diluted", {})
+    dps_raw = raw.get("dividends_per_share", {})
+    paid = raw.get("dividends_paid", {})
 
-    normalized = dict(shares)
-    for fy in sorted_years:
-        v = shares[fy]
-        if v is None or v <= 0:
+    implied = {}
+    for fy in fiscal_years:
+        n, e = ni.get(fy), eps_raw.get(fy)
+        implied[fy] = n / e if n is not None and e is not None and n > 0 and e > 0 else None
+
+    ads = 1
+    ratios = [direct[fy] / implied[fy] for fy in fiscal_years
+              if direct.get(fy) and implied.get(fy) and direct[fy] / implied[fy] > 1.5]
+    if len(ratios) >= 2:
+        cand = round(sorted(ratios)[len(ratios) // 2])
+        if cand >= 2 and sum(abs(r - cand) / cand < 0.05 for r in ratios) * 2 >= len(ratios):
+            ads = cand
+
+    ordinary, basis = {}, {}
+    for fy in fiscal_years:
+        im, d = implied.get(fy), direct.get(fy)
+        if im:
+            r = d / im if d else None
+            if r and abs(r - ads) / ads < 0.05:
+                ordinary[fy], basis[fy] = im * ads, ads
+            elif r and 0.5 < r < 1.5:
+                ordinary[fy], basis[fy] = im, 1
+            elif d:
+                ordinary[fy], basis[fy] = d, 1
+            else:
+                ordinary[fy], basis[fy] = im * ads, ads
+        else:
+            ordinary[fy], basis[fy] = d, 1
+    ordinary = _normalize_share_scale(ordinary)
+
+    events = []
+    prev_fy, prev_val = None, None
+    for fy in fiscal_years:
+        v = ordinary.get(fy)
+        if v and prev_val:
+            r = v / prev_val
+            if 1.8 < r < 60:
+                k = round(r)
+                if abs(r - k) / k < 0.12:
+                    events.append((prev_fy, k))
+        if v:
+            prev_fy, prev_val = fy, v
+    cumsplit = {fy: math.prod(k for ey, k in events if fy <= ey) for fy in fiscal_years}
+
+    shares = {fy: ordinary[fy] * cumsplit[fy] / ads if ordinary.get(fy) else None
+              for fy in fiscal_years}
+
+    eps = {}
+    for fy in fiscal_years:
+        n, sh, e = ni.get(fy), shares.get(fy), eps_raw.get(fy)
+        if n is not None and sh:
+            eps[fy] = n / sh
+        elif e is not None:
+            e = e / cumsplit[fy]
+            eps[fy] = e * ads if ads > 1 and basis.get(fy) == 1 else e
+        else:
+            eps[fy] = None
+
+    dps = {}
+    for fy in fiscal_years:
+        d = dps_raw.get(fy)
+        if d is None:
+            dps[fy] = None
             continue
-        # Compare each year to the latest year's value
-        ratio = latest_val / v
-        if ratio > 1.5:
-            # This year is much smaller — likely pre-split, multiply up
-            split_ratio = round(ratio)
-            normalized[fy] = v * split_ratio
-        elif ratio < (1 / 1.5):
-            # This year is much larger — divide down to match
-            split_ratio = round(1 / ratio)
-            normalized[fy] = v / split_ratio
+        sh = shares.get(fy)
+        p = paid.get(fy)
+        expected = abs(p) / sh if p is not None and sh else None
+        val = d * cumsplit[fy] * (ads if basis.get(fy) == 1 else 1)
+        if expected and expected > 0 and abs(val - expected) > 0.35 * expected:
+            options = [d, val]
+            if cumsplit[fy] > 1:
+                options += [d / cumsplit[fy], d * ads / cumsplit[fy]]
+            if ads > 1:
+                options += [d * ads, d / ads]
+            best = min(options, key=lambda c: abs(c - expected))
+            if abs(best - expected) <= 0.35 * expected:
+                val = best
+        dps[fy] = val
 
-    return normalized
+    return {"shares": shares, "eps": eps, "dps": dps}
 
 
 def _normalize_share_scale(shares: Dict[int, Optional[float]]) -> Dict[int, Optional[float]]:
@@ -80,25 +143,9 @@ def build_regular_metrics(raw: Dict[str, Dict[int, Optional[float]]], years: int
 
     metrics: Dict[str, Dict[int, Optional[float]]] = {}
 
-    # Shares outstanding: use direct data, fallback to Net Income / Diluted EPS
-    shares = {}
-    for fy in fiscal_years:
-        direct = raw["shares_diluted"].get(fy)
-        if direct is not None:
-            shares[fy] = direct
-        else:
-            ni = raw.get("net_income", {}).get(fy)
-            eps = raw.get("eps_diluted", {}).get(fy)
-            if ni is not None and eps is not None and eps != 0:
-                shares[fy] = ni / eps
-            else:
-                shares[fy] = None
-
-    # Detect scale: some companies report shares in millions (MCD, UNH) vs raw counts
-    shares = _normalize_share_scale(shares)
-
-    # Normalize for stock splits (e.g. AMZN 20:1 in 2022, AAPL 4:1 in 2020)
-    shares = normalize_for_stock_splits(shares)
+    # Shares / EPS / DPS on one split- and ADS-consistent basis
+    basis = _normalize_share_basis(raw, fiscal_years)
+    shares = basis["shares"]
 
     metrics["shares_outstanding"] = {fy: round(v / MILLION) if v is not None else None for fy, v in shares.items()}
     metrics["revenue"] = {fy: to_millions(raw["revenue"].get(fy)) for fy in fiscal_years}
@@ -146,16 +193,7 @@ def build_regular_metrics(raw: Dict[str, Dict[int, Optional[float]]], years: int
 
     # Per-share figures and the cash-flow / balance items the 1-page report needs.
     # These are stored alongside the legacy table; REGULAR_ROWS is unchanged.
-    eps_series = {}
-    for fy in fiscal_years:
-        e = raw.get("eps_diluted", {}).get(fy)
-        if e is None:
-            ni = raw.get("net_income", {}).get(fy)
-            sh = shares.get(fy)
-            if ni is not None and sh:
-                e = ni / sh
-        eps_series[fy] = round(e, 4) if e is not None else None
-    metrics["eps_diluted"] = eps_series
+    metrics["eps_diluted"] = {fy: round(v, 4) if v is not None else None for fy, v in basis["eps"].items()}
 
     metrics["stockholders_equity"] = {
         fy: to_millions(raw.get("stockholders_equity", {}).get(fy)) for fy in fiscal_years
@@ -176,9 +214,7 @@ def build_regular_metrics(raw: Dict[str, Dict[int, Optional[float]]], years: int
         if raw.get("dividends_paid", {}).get(fy) is not None else None
         for fy in fiscal_years
     }
-    metrics["dividends_per_share"] = {
-        fy: raw.get("dividends_per_share", {}).get(fy) for fy in fiscal_years
-    }
+    metrics["dividends_per_share"] = {fy: basis["dps"].get(fy) for fy in fiscal_years}
     metrics["gross_profit"] = {
         fy: to_millions(raw.get("gross_profit", {}).get(fy)) for fy in fiscal_years
     }
@@ -245,10 +281,9 @@ def build_banking_metrics(raw: Dict[str, Dict[int, Optional[float]]], years: int
     fiscal_years = list(range(current_year - years + 1, current_year + 1))
 
     metrics: Dict[str, Dict[int, Optional[float]]] = {}
-    # Shares: detect scale, then normalize for stock splits
-    bank_shares = {fy: raw["shares_diluted"].get(fy) for fy in fiscal_years}
-    bank_shares = _normalize_share_scale(bank_shares)
-    bank_shares = normalize_for_stock_splits(bank_shares)
+    # Shares / EPS / DPS on one split- and ADS-consistent basis
+    bank_basis = _normalize_share_basis(raw, fiscal_years)
+    bank_shares = bank_basis["shares"]
     metrics["shares_outstanding"] = {fy: to_millions(bank_shares.get(fy)) for fy in fiscal_years}
     metrics["total_assets"] = {fy: to_millions(raw["assets"].get(fy)) for fy in fiscal_years}
     metrics["loans"] = {fy: to_millions(raw["loans"].get(fy)) for fy in fiscal_years}
@@ -290,16 +325,7 @@ def build_banking_metrics(raw: Dict[str, Dict[int, Optional[float]]], years: int
             bank_revenue[fy] = to_millions((nii or 0) + (nir or 0))
     metrics["revenue"] = bank_revenue
 
-    eps_series = {}
-    for fy in fiscal_years:
-        e = raw.get("eps_diluted", {}).get(fy)
-        if e is None:
-            ni = raw.get("net_income", {}).get(fy)
-            sh = bank_shares.get(fy)
-            if ni is not None and sh:
-                e = ni / sh
-        eps_series[fy] = round(e, 4) if e is not None else None
-    metrics["eps_diluted"] = eps_series
+    metrics["eps_diluted"] = {fy: round(v, 4) if v is not None else None for fy, v in bank_basis["eps"].items()}
 
     metrics["capex"] = {
         fy: to_millions(abs(raw["capex"][fy]))
@@ -314,9 +340,7 @@ def build_banking_metrics(raw: Dict[str, Dict[int, Optional[float]]], years: int
         if raw.get("dividends_paid", {}).get(fy) is not None else None
         for fy in fiscal_years
     }
-    metrics["dividends_per_share"] = {
-        fy: raw.get("dividends_per_share", {}).get(fy) for fy in fiscal_years
-    }
+    metrics["dividends_per_share"] = {fy: bank_basis["dps"].get(fy) for fy in fiscal_years}
     metrics["pretax_income"] = {
         fy: to_millions(
             raw.get("income_before_tax", {}).get(fy)

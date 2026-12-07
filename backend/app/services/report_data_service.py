@@ -86,7 +86,9 @@ async def get_report_for_ticker(session: AsyncSession, ticker: str) -> Optional[
 
     quote = await loop.run_in_executor(None, get_quote, ticker)
     trading = quote.get("trading_currency") or "USD"
-    reporting = quote.get("reporting_currency") or trading
+    # SEC series are extracted in USD (local-currency facts are converted), so
+    # Yahoo's financialCurrency (e.g. CNY for BABA, EUR for RACE) mislabels them.
+    reporting = "USD"
     fx = await fx_to_trading(reporting, trading, quote.get("as_of"))
     return build_us_report(
         ticker=ticker,

@@ -463,6 +463,18 @@ def _is_annual_entry(entry: Dict[str, Any]) -> bool:
             except ValueError:
                 return False
             return duration_days > 300
+        # Instant facts tagged FY: the frame quarter must contain the end date.
+        # Quarterly dividend instants mislabeled fp=FY (e.g. BAC frame CY2017Q4I
+        # with end 2018-01-31) fail this and must not pose as annual values.
+        frame = entry.get("frame") or ""
+        m = re.match(r"CY(\d{4})Q([1-4])", frame)
+        if m and end:
+            try:
+                end_dt = datetime.strptime(end, "%Y-%m-%d")
+            except ValueError:
+                return True
+            if (end_dt.year, (end_dt.month - 1) // 3 + 1) != (int(m.group(1)), int(m.group(2))):
+                return False
         return True
     if fp:
         return False
@@ -680,9 +692,19 @@ async def extract_raw_metrics(facts: Dict[str, Any], sector_bucket: str, years: 
             new_tags = [t for t in discovered if t not in tag_candidates]
             if new_tags:
                 fallback = await _extract_metric(facts, new_tags, fiscal_years, units)
+                known = [v for v in result[metric_name].values() if v is not None]
+                median_known = sorted(known)[len(known) // 2] if known else None
                 for fy in missing_years:
-                    if result[metric_name].get(fy) is None and fallback.get(fy) is not None:
-                        result[metric_name][fy] = fallback[fy]
+                    val = fallback.get(fy)
+                    if result[metric_name].get(fy) is None and val is not None:
+                        # Keyword discovery can land on tiny sub-item tags (e.g. AXP
+                        # card-member loans are dimension-qualified and absent from
+                        # companyfacts); reject values orders of magnitude off.
+                        if metric_name == "loans" and median_known and not (
+                            0.2 * median_known <= val <= 5 * median_known
+                        ):
+                            continue
+                        result[metric_name][fy] = val
 
     # Trim trailing years with no data from the right edge.
     # This handles both calendar and non-calendar FY companies:
