@@ -20,7 +20,9 @@ export default {
         danger: { DEFAULT: '#962b2b', tint: '#f6e7e5' },
       },
       fontFamily: {
-        display: ['"Iowan Old Style"', '"Palatino Linotype"', 'Palatino', 'Georgia', 'serif'],
+        sans: ['"Courier New"', 'Courier', 'monospace'],
+        display: ['"Courier New"', 'Courier', 'monospace'],
+        mono: ['"Courier New"', 'Courier', 'monospace'],
       },
       // Names must not collide with palette colors, or Tailwind also emits a
       // shadow-color utility of the same name that tints the shadow white.

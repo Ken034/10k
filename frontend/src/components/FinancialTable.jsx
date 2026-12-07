@@ -85,7 +85,7 @@ export default function FinancialTable({ rows, companyName, ticker, marketCap, c
   <title>${companyName} Financial Summary</title>
   <style>
     @page { size: landscape; margin: 10mm; }
-    body { margin: 0; padding: 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    body { margin: 0; padding: 16px; font-family: 'Courier New', Courier, monospace; }
     h1 { font-size: 20px; margin: 0 0 2px; color: #111; }
     p.subtitle { font-size: 11px; color: #555; margin: 0 0 14px; }
     table { width: 100%; border-collapse: collapse; font-size: 9px; line-height: 1.4; }
