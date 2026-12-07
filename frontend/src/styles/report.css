@@ -37,14 +37,18 @@
   background: #fffdf8;
 }
 
-.report-toolbar .report-print-btn {
+.report-toolbar .report-primary-btn {
   background: #14324d;
   border-color: #14324d;
   color: #f6f1e6;
 }
 
-.report-toolbar .report-print-btn:hover:not(:disabled) {
+.report-toolbar .report-primary-btn:hover:not(:disabled) {
   background: #1d4a73;
+}
+
+.report-btn-spin {
+  animation: report-spin 0.9s linear infinite;
 }
 
 .report-toolbar button:disabled {
@@ -59,144 +63,31 @@
   gap: 8px;
 }
 
-/* ---------- zoom cluster ---------- */
+/* ---------- page viewport: the sheet is a physical Letter landscape page ---------- */
 
-.report-zoom {
-  display: inline-flex;
-  align-items: stretch;
-  border: 1px solid #b9b2a4;
-  border-radius: 4px;
-  background: #f7f3ea;
-  overflow: hidden;
+.report-viewport {
+  max-width: 1328px;
+  margin: 0 auto;
+  padding: 0 24px 6px;
 }
 
-.report-toolbar .report-zoom button {
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  padding: 7px 9px;
+.report-frame {
+  position: relative;
+  margin: 0 auto;
 }
 
-.report-toolbar .report-zoom button + button {
-  border-left: 1px solid #d5cfc2;
-}
-
-.report-toolbar .report-zoom button:hover:not(:disabled) {
-  background: #fffdf8;
-}
-
-.report-toolbar .report-zoom-value {
-  min-width: 54px;
-  justify-content: center;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: #14324d;
-}
-
-.report-zoom-hint {
-  max-width: 1316px;
-  margin: 12px auto 0;
+.report-page-caption {
+  max-width: 1328px;
+  margin: 10px auto 0;
+  padding: 0 24px;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: 11px;
   line-height: 1.5;
   color: #6b6356;
 }
 
-/* ---------- zoomable sheet viewport ---------- */
-
-.report-viewport {
-  max-width: 1328px;
-  margin: 0 auto;
-  padding: 0 24px 24px;
-  overflow: auto;
-  max-height: calc(100vh - 150px);
-  min-height: 320px;
-}
-
-.report-viewport::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-.report-viewport::-webkit-scrollbar-track {
-  background: #cfc8bb;
-}
-
-.report-viewport::-webkit-scrollbar-thumb {
-  background: #8a8274;
-  border: 2px solid #cfc8bb;
-  border-radius: 6px;
-}
-
-.report-viewport::-webkit-scrollbar-thumb:hover {
-  background: #14324d;
-}
-
-.report-viewport::-webkit-scrollbar-corner {
-  background: #cfc8bb;
-}
-
-@supports (-moz-appearance: none) {
-  .report-viewport,
-  .report-page:fullscreen,
-  .report-page.is-immersive {
-    scrollbar-width: thin;
-    scrollbar-color: #8a8274 #cfc8bb;
-  }
-}
-
-/* ---------- fullscreen / immersive reading ---------- */
-
-.report-page:fullscreen,
-.report-page.is-immersive {
-  overflow: auto;
-  background: #d9d4ca;
-}
-
-.report-page.is-immersive {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  padding: 14px 16px 44px;
-}
-
-.report-page:fullscreen::-webkit-scrollbar,
-.report-page.is-immersive::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-.report-page:fullscreen::-webkit-scrollbar-track,
-.report-page.is-immersive::-webkit-scrollbar-track {
-  background: #cfc8bb;
-}
-
-.report-page:fullscreen::-webkit-scrollbar-thumb,
-.report-page.is-immersive::-webkit-scrollbar-thumb {
-  background: #8a8274;
-  border: 2px solid #cfc8bb;
-  border-radius: 6px;
-}
-
-.report-page:fullscreen::-webkit-scrollbar-thumb:hover,
-.report-page.is-immersive::-webkit-scrollbar-thumb:hover {
-  background: #14324d;
-}
-
-.report-page:fullscreen .report-viewport,
-.report-page.is-immersive .report-viewport {
-  max-height: calc(100vh - 118px);
-}
-
-.report-page:fullscreen .report-toolbar,
-.report-page.is-immersive .report-toolbar {
-  position: sticky;
-  top: 0;
-  z-index: 6;
-  background: #d9d4ca;
-  padding: 10px 0;
-  margin-bottom: 10px;
-  box-shadow: 0 6px 16px rgba(30, 26, 20, 0.18);
+.report-page-caption a {
+  color: #14324d;
 }
 
 .report-toolbar-title {
@@ -207,10 +98,14 @@
 }
 
 .report-sheet {
-  /* Fixed design width: CSS zoom then magnifies the whole sheet instead of
-     re-flowing it into the container, so fine print grows without clipping. */
+  /* A physical US Letter landscape page (11 x 8.5 in) at design scale. The frame
+     scales it to the window; the PDF and the printer use the same geometry. */
   width: 1280px;
+  height: 989px;
   max-width: none;
+  transform-origin: top left;
+  display: flex;
+  flex-direction: column;
   margin: 0 auto;
   background: #fffdf8;
   border-top: 4px solid #14324d;
@@ -231,7 +126,7 @@
 
 .report-kicker {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #6b6356;
@@ -251,7 +146,7 @@
 
 .report-title h1 {
   margin: 3px 0 1px;
-  font-size: 27px;
+  font-size: 30px;
   line-height: 1.05;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -259,7 +154,7 @@
 
 .report-subtitle {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 11px;
+  font-size: 12px;
   color: #6b6356;
   display: flex;
   align-items: center;
@@ -287,26 +182,26 @@
 
 .report-metric label {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 8.5px;
+  font-size: 9.5px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: #7a7264;
 }
 
 .report-metric strong {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 
 .report-metric .report-range {
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .report-metric small {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 8.5px;
+  font-size: 9.5px;
   color: #8a8274;
   line-height: 1.25;
 }
@@ -317,8 +212,10 @@
   display: grid;
   grid-template-columns: 218px minmax(0, 1fr) 258px;
   gap: 16px;
-  align-items: start;
-  padding-top: 12px;
+  align-items: stretch;
+  padding-top: 14px;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .report-rail {
@@ -327,15 +224,19 @@
   gap: 10px;
 }
 
+.report-rail-right .report-panel:last-child {
+  margin-top: auto;
+}
+
 .report-panel {
   border-top: 1px solid #1b1917;
-  padding-top: 5px;
+  padding-top: 6px;
 }
 
 .report-panel h2 {
   margin: 0 0 5px;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: #14324d;
@@ -345,25 +246,25 @@
 .report-stat-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px 8px;
+  gap: 7px 9px;
 }
 
 .report-stat {
   border-bottom: 1px dotted #d8d2c5;
-  padding-bottom: 3px;
+  padding-bottom: 4px;
 }
 
 .report-stat span {
   display: block;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 8px;
+  font-size: 9px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: #7a7264;
 }
 
 .report-stat strong {
-  font-size: 15px;
+  font-size: 17px;
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
 }
@@ -372,7 +273,7 @@
   display: block;
   font-style: normal;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 7.5px;
+  font-size: 8.5px;
   color: #8a8274;
   white-space: nowrap;
   overflow: hidden;
@@ -392,7 +293,7 @@
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr);
   gap: 6px;
-  padding-bottom: 6px;
+  padding-bottom: 4px;
 }
 
 .report-timeline li::before {
@@ -412,7 +313,7 @@
 .report-timeline-year {
   align-self: start;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: #14324d;
@@ -425,15 +326,15 @@
 
 .report-timeline p {
   margin: 0;
-  font-size: 8.8px;
+  font-size: 10px;
   line-height: 1.32;
   color: #3a352d;
 }
 
 .report-story-text {
   margin: 0 0 5px;
-  font-size: 9.2px;
-  line-height: 1.34;
+  font-size: 10.5px;
+  line-height: 1.28;
   color: #3a352d;
 }
 
@@ -444,13 +345,13 @@
 .report-story .muted {
   color: #8a8274;
   font-style: italic;
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .report-note {
   margin: 4px 0 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 7.8px;
+  font-size: 9px;
   line-height: 1.3;
   color: #8a8274;
 }
@@ -460,20 +361,20 @@
 .report-mini-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 9px;
+  font-size: 10.5px;
   font-variant-numeric: tabular-nums;
 }
 
 .report-mini-table th,
 .report-mini-table td {
-  padding: 2px 3px;
+  padding: 2.5px 3px;
   border-bottom: 1px solid #e2ddd1;
   text-align: right;
 }
 
 .report-mini-table th {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 7.5px;
+  font-size: 8.5px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: #7a7264;
@@ -494,8 +395,8 @@
   justify-content: space-between;
   gap: 8px;
   border-bottom: 1px dotted #d8d2c5;
-  padding: 2px 0;
-  font-size: 9.5px;
+  padding: 2.5px 0;
+  font-size: 11px;
 }
 
 .report-kv span {
@@ -512,6 +413,8 @@
 
 .report-grid-wrap {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .report-grid-head {
@@ -526,29 +429,30 @@
 
 .report-grid-head h2 {
   margin: 0;
-  font-size: 13px;
+  font-size: 15px;
   letter-spacing: 0.02em;
   color: #1b1917;
 }
 
 .report-grid-head span {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 7.6px;
+  font-size: 8.5px;
   color: #8a8274;
   text-align: right;
 }
 
 .report-grid {
   width: 100%;
+  flex: 1 1 auto;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: 9px;
+  font-size: 10.5px;
   font-variant-numeric: tabular-nums;
 }
 
 .report-grid th,
 .report-grid td {
-  padding: 2px 2px;
+  padding: 2.5px 2px;
   text-align: right;
   border-bottom: 1px solid #e4dfd3;
   white-space: nowrap;
@@ -557,7 +461,7 @@
 
 .report-grid thead th {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 7.6px;
+  font-size: 8.5px;
   font-weight: 600;
   color: #4d463c;
   border-bottom: 1px solid #b9b2a4;
@@ -577,14 +481,14 @@
 
 .report-grid td.row-label {
   text-align: left;
-  font-size: 8.6px;
+  font-size: 10px;
   color: #2b2721;
 }
 
 .report-grid tr.block-row td {
   background: #e9edf1;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 7.4px;
+  font-size: 8.5px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: #14324d;
@@ -613,7 +517,7 @@
 .report-grid-foot {
   margin: 4px 0 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 7.4px;
+  font-size: 8.5px;
   line-height: 1.3;
   color: #8a8274;
 }
@@ -622,7 +526,7 @@
 
 .report-website {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 8px;
+  font-size: 9px;
   max-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -636,18 +540,18 @@
 
 .report-footnotes ol li {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 7.4px;
-  line-height: 1.28;
+  font-size: 8.5px;
+  line-height: 1.22;
   margin-bottom: 2px;
   color: #5f574b;
 }
 
 .report-disclaimer {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   padding-top: 4px;
   border-top: 1px solid #d5cfc2;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 7.2px;
+  font-size: 8.5px;
   line-height: 1.3;
   color: #8a8274;
 }
@@ -658,11 +562,11 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 10px;
+  margin-top: auto;
   padding-top: 5px;
   border-top: 1px solid #b9b2a4;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 7.5px;
+  font-size: 8.5px;
   color: #8a8274;
 }
 
@@ -839,6 +743,25 @@
 .landscape-table-wrap {
   overflow-x: auto;
   margin-top: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: #8a8274 #e7e1d4;
+}
+
+.landscape-table-wrap::-webkit-scrollbar {
+  height: 8px;
+}
+
+.landscape-table-wrap::-webkit-scrollbar-track {
+  background: #e7e1d4;
+}
+
+.landscape-table-wrap::-webkit-scrollbar-thumb {
+  background: #8a8274;
+  border-radius: 4px;
+}
+
+.landscape-table-wrap::-webkit-scrollbar-thumb:hover {
+  background: #14324d;
 }
 
 .landscape-table {
@@ -1106,8 +1029,11 @@
   }
 
   .report-viewport {
-    padding: 0 10px 16px;
-    max-height: calc(100vh - 210px);
+    padding: 0 10px 4px;
+  }
+
+  .report-page-caption {
+    padding: 0 10px;
   }
 
   .landscape-section {
@@ -1172,9 +1098,17 @@
     min-height: 0;
   }
 
+  .report-frame {
+    width: auto !important;
+    height: auto !important;
+  }
+
   .report-sheet {
     max-width: none;
     width: 100%;
+    height: auto;
+    min-height: 0;
+    transform: none !important;
     margin: 0;
     padding: 0 0 0.04in;
     box-shadow: none;
