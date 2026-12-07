@@ -31,7 +31,7 @@ def _page(title: str, body: str, status_code: int = 200) -> HTMLResponse:
     body {{
       margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
       padding: 24px; background: #020617; color: #e2e8f0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Courier New", Courier, monospace;
     }}
     .card {{
       width: 100%; max-width: 520px; background: #0f172a; border: 1px solid #1e293b;

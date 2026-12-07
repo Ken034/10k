@@ -140,7 +140,7 @@ def build_notification_email(
 
     html_body = f"""\
 <!doctype html>
-<html><body style="margin:0;padding:24px;background:#020617;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#e2e8f0;">
+<html><body style="margin:0;padding:24px;background:#020617;font-family:'Courier New',Courier,monospace;color:#e2e8f0;">
   <div style="max-width:560px;margin:0 auto;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:28px;">
     <div style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#60a5fa;font-weight:700;">COMLB annual filing alert</div>
     <h1 style="font-size:22px;line-height:1.3;margin:10px 0 8px;color:#f8fafc;">{html.escape(name)} filed its {html.escape(period)} {html.escape(label)}</h1>

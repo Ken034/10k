@@ -259,61 +259,65 @@ def render_report_html(report: Dict[str, Any]) -> str:
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>{_e(meta.get('ticker'))} one-page report</title>
 <style>
-@page {{ size: Letter landscape; margin: 0.3in; }}
+@page {{ size: Letter landscape; margin: 0.28in; }}
 * {{ box-sizing: border-box; }}
-html, body {{ margin: 0; padding: 0; color: #1b1917; font-family: Georgia, "Times New Roman", serif; }}
-body {{ font-size: 8.2pt; }}
-.page {{ border-top: 3px solid #14324d; padding-top: 6px; }}
+html, body {{ margin: 0; padding: 0; color: #1b1917; font-family: "Courier New", Courier, monospace; }}
+body {{ font-size: 8pt; }}
+.page {{ border-top: 3px solid #14324d; padding-top: 5px; }}
 header {{ display: grid; grid-template-columns: 2.3fr 1fr 1fr 1fr 1fr; gap: 12px; align-items: end;
-  border-bottom: 1.5px solid #1b1917; padding-bottom: 6px; }}
-.kicker {{ font: 6pt/1.2 Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #6b6356; }}
-h1 {{ margin: 2px 0 0; font-size: 20pt; line-height: 1.02; }}
-.sub {{ font: 7.2pt/1.3 Arial, sans-serif; color: #6b6356; margin-top: 2px; }}
+  border-bottom: 1.5px solid #1b1917; padding-bottom: 4px; }}
+.kicker {{ font: 5.6pt/1.2 "Courier New", Courier, monospace; letter-spacing: .14em; text-transform: uppercase; color: #6b6356; }}
+h1 {{ margin: 2px 0 0; font-size: 17pt; line-height: 1.02; }}
+.sub {{ font: 6.8pt/1.3 "Courier New", Courier, monospace; color: #6b6356; margin-top: 2px; }}
 .metric {{ border-left: 1px solid #d5cfc2; padding-left: 8px; }}
-.metric label {{ display: block; font: 5.8pt/1.2 Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #7a7264; }}
-.metric strong {{ display: block; font-size: 11.5pt; line-height: 1.15; }}
-.metric small {{ display: block; font: 5.8pt/1.25 Arial, sans-serif; color: #8a8274; }}
-.body {{ display: grid; grid-template-columns: 1.45in 1fr 1.75in; gap: .10in; padding-top: 6px; }}
-aside {{ display: flex; flex-direction: column; gap: 5px; }}
+.metric label {{ display: block; font: 5.4pt/1.2 "Courier New", Courier, monospace; letter-spacing: .1em; text-transform: uppercase; color: #7a7264; }}
+.metric strong {{ display: block; font-size: 10.5pt; line-height: 1.15; }}
+.metric small {{ display: block; font: 5.4pt/1.25 "Courier New", Courier, monospace; color: #8a8274; }}
+.body {{ display: grid; grid-template-columns: 1.45in 1fr 1.75in; gap: .10in; padding-top: 4px; }}
+aside {{ display: flex; flex-direction: column; gap: 3px; }}
 section {{ border-top: 1px solid #1b1917; padding-top: 3px; }}
-h2 {{ margin: 0 0 3px; font: 700 6.4pt/1.2 Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #14324d; }}
+h2 {{ margin: 0 0 2px; font: 700 6pt/1.2 "Courier New", Courier, monospace; letter-spacing: .12em; text-transform: uppercase; color: #14324d; }}
 .stats {{ display: grid; grid-template-columns: 1fr 1fr; gap: 2px 6px; }}
 .stat {{ border-bottom: 1px dotted #d8d2c5; padding-bottom: 1px; }}
-.stat span {{ display: block; font: 5.4pt/1.2 Arial, sans-serif; text-transform: uppercase; color: #7a7264; }}
-.stat strong {{ display: block; font-size: 9.5pt; line-height: 1.1; }}
-.stat em {{ display: block; font: normal 5.2pt/1.2 Arial, sans-serif; color: #8a8274; }}
-.small {{ margin: 2px 0 0; font: 5.4pt/1.25 Arial, sans-serif; color: #8a8274; }}
+.stat span {{ display: block; font: 5pt/1.2 "Courier New", Courier, monospace; text-transform: uppercase; color: #7a7264; }}
+.stat strong {{ display: block; font-size: 8.8pt; line-height: 1.1; }}
+.stat em {{ display: block; font: normal 4.9pt/1.2 "Courier New", Courier, monospace; color: #8a8274; }}
+.small {{ margin: 2px 0 0; font: 5pt/1.25 "Courier New", Courier, monospace; color: #8a8274; }}
 table {{ width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }}
-.mini th, .mini td {{ padding: 1px 2px; border-bottom: 1px solid #e2ddd1; text-align: right; font-size: 6.4pt; }}
-.mini th {{ font: 600 5.4pt/1.2 Arial, sans-serif; text-transform: uppercase; color: #7a7264; }}
+.mini th, .mini td {{ padding: 1px 2px; border-bottom: 1px solid #e2ddd1; text-align: right; font-size: 6pt; }}
+.mini th {{ font: 600 5pt/1.2 "Courier New", Courier, monospace; text-transform: uppercase; color: #7a7264; }}
 .mini th:first-child, .mini td:first-child {{ text-align: left; }}
-.story p {{ margin: 0 0 3px; font-size: 6.4pt; line-height: 1.24; color: #3a352d; }}
-.story .kv {{ display: flex; justify-content: space-between; border-bottom: 1px dotted #d8d2c5; font-size: 6.2pt; padding: 1px 0; }}
-.timeline {{ list-style: none; margin: 0 0 3px; padding: 0; }}
-.timeline li {{ display: grid; grid-template-columns: 24px 1fr; gap: 4px; padding-bottom: 2px; }}
-.timeline .yr {{ font: 700 5.4pt/1.3 Arial, sans-serif; color: #14324d; background: #e8edf1; border: .5px solid #b9c6d2;
+.growth {{ table-layout: fixed; width: 100%; font-size: 4.8pt; }}
+.growth th, .growth td {{ padding: 0.5px 1px; text-align: right; white-space: nowrap; }}
+.growth th {{ font: 600 4.6pt/1.2 "Courier New", Courier, monospace; text-transform: uppercase; color: #7a7264; }}
+.growth th:first-child, .growth td:first-child {{ text-align: left; white-space: normal; width: 26%; }}
+.story p {{ margin: 0 0 2px; font-size: 5.4pt; line-height: 1.15; color: #3a352d; }}
+.story .kv {{ display: flex; justify-content: space-between; border-bottom: 1px dotted #d8d2c5; font-size: 5.4pt; padding: 1px 0; }}
+.timeline {{ list-style: none; margin: 0 0 2px; padding: 0; }}
+.timeline li {{ display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 2px; padding-bottom: 0; }}
+.timeline .yr {{ font: 700 4.8pt/1.3 "Courier New", Courier, monospace; color: #14324d; background: #e8edf1; border: .5px solid #b9c6d2;
   text-align: center; align-self: start; }}
-.timeline p {{ margin: 0; font-size: 6pt; line-height: 1.22; color: #3a352d; }}
+.timeline p {{ margin: 0; font-size: 5pt; line-height: 1.1; color: #3a352d; }}
 .story a {{ color: #14324d; }}
-ol.foot li {{ font: 5.6pt/1.22 Arial, sans-serif; color: #5f574b; margin-bottom: .5px; }}
+ol.foot li {{ font: 5pt/1.18 "Courier New", Courier, monospace; color: #5f574b; margin-bottom: 0; }}
 ol.foot {{ margin: 0; padding-left: 11px; }}
-.disc {{ margin: 3px 0 0; border-top: 1px solid #d5cfc2; padding-top: 2px; font: 5.2pt/1.22 Arial, sans-serif; color: #8a8274; }}
-main h2 {{ font-size: 9.5pt; letter-spacing: .02em; text-transform: none; color: #1b1917; margin: 0 0 2px; }}
+.disc {{ margin: 2px 0 0; border-top: 1px solid #d5cfc2; padding-top: 2px; font: 4.9pt/1.18 "Courier New", Courier, monospace; color: #8a8274; }}
+main h2 {{ font-size: 8.8pt; letter-spacing: .02em; text-transform: none; color: #1b1917; margin: 0 0 2px; }}
 .main-head {{ display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1.5px solid #1b1917; padding-bottom: 2px; }}
-.main-head span {{ font: 5.2pt/1.2 Arial, sans-serif; color: #8a8274; }}
-.grid {{ table-layout: fixed; font-size: 7.4pt; }}
-.grid th, .grid td {{ padding: 1px 1.5px; border-bottom: .5px solid #e4dfd3; text-align: right; white-space: nowrap; overflow: hidden; }}
-.grid thead th {{ font: 600 5.6pt/1.2 Arial, sans-serif; color: #4d463c; background: #f5f1e8; border-bottom: 1px solid #b9b2a4; }}
+.main-head span {{ font: 4.9pt/1.2 "Courier New", Courier, monospace; color: #8a8274; }}
+.grid {{ table-layout: fixed; font-size: 6.2pt; }}
+.grid th, .grid td {{ padding: 0.4px 1.5px; line-height: 1.05; border-bottom: .5px solid #e4dfd3; text-align: right; white-space: nowrap; overflow: hidden; }}
+.grid thead th {{ font: 600 5pt/1.2 "Courier New", Courier, monospace; color: #4d463c; background: #f5f1e8; border-bottom: 1px solid #b9b2a4; }}
 .grid th.label {{ width: 25%; text-align: left; }}
 .grid th.group {{ text-align: center; border-left: 1px solid #d5cfc2; }}
-.grid td.label {{ text-align: left; font-size: 6.5pt; }}
-.grid tr.block td {{ background: #e9edf1; font: 700 5.4pt/1.2 Arial, sans-serif; text-transform: uppercase;
+.grid td.label {{ text-align: left; font-size: 5.8pt; }}
+.grid tr.block td {{ background: #e9edf1; font: 700 4.8pt/1.2 "Courier New", Courier, monospace; text-transform: uppercase;
   letter-spacing: .07em; color: #14324d; text-align: left; border-bottom: 1px solid #b9b2a4; }}
 .grid tr.block td:last-child {{ text-transform: none; text-align: right; font-weight: normal; color: #7a7264; }}
 .grid th.interim {{ color: #a2592a; }}
-.foot-note {{ margin: 2px 0 0; font: 5.2pt/1.25 Arial, sans-serif; color: #8a8274; }}
-footer {{ display: flex; justify-content: space-between; margin-top: 5px; padding-top: 2px; border-top: 1px solid #b9b2a4;
-  font: 5.2pt/1.2 Arial, sans-serif; color: #8a8274; }}
+.foot-note {{ margin: 2px 0 0; font: 4.9pt/1.2 "Courier New", Courier, monospace; color: #8a8274; }}
+footer {{ display: flex; justify-content: space-between; margin-top: 3px; padding-top: 2px; border-top: 1px solid #b9b2a4;
+  font: 4.9pt/1.2 "Courier New", Courier, monospace; color: #8a8274; }}
 </style></head>
 <body><div class="page">
 <header>
@@ -330,7 +334,7 @@ footer {{ display: flex; justify-content: space-between; margin-top: 5px; paddin
 <div class="body">
   <aside>
     <section><h2>Valuation snapshot</h2><div class="stats">{valuation_html}</div></section>
-    <section><h2>Growth rates</h2><table class="mini"><thead><tr><th>Metric</th><th>1Y</th><th>3Y</th><th>5Y</th><th>10Y</th></tr></thead><tbody>{growth_rows}</tbody></table>
+    <section><h2>Growth rates</h2><table class="growth"><thead><tr><th>Metric</th><th>1Y</th><th>3Y</th><th>5Y</th><th>10Y</th></tr></thead><tbody>{growth_rows}</tbody></table>
       <p class="small">Geometric CAGR; requires positive endpoints.</p></section>
   </aside>
   <main>
@@ -471,7 +475,7 @@ def _fallback_pdf(report: Dict[str, Any]) -> bytes:
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
         b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792 612] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
-        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>",
         b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"\nendstream",
     ]
     out = bytearray(b"%PDF-1.4\n")

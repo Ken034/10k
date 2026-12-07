@@ -48,7 +48,7 @@ def _magic_link_email(email: str, link: str) -> tuple[str, str, str]:
     )
     html_body = f"""\
 <!doctype html>
-<html><body style="margin:0;padding:24px;background:#0b1120;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#e2e8f0;">
+<html><body style="margin:0;padding:24px;background:#0b1120;font-family:'Courier New',Courier,monospace;color:#e2e8f0;">
   <div style="max-width:520px;margin:0 auto;background:#111827;border:1px solid #1f2937;border-radius:16px;padding:28px;">
     <div style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#60a5fa;">COMLB</div>
     <h1 style="font-size:22px;margin:10px 0 12px;color:#f8fafc;">Sign in to your account</h1>
