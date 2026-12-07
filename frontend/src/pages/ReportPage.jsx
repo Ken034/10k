@@ -58,7 +58,7 @@ export default function ReportPage() {
       const styles = window.getComputedStyle(viewport)
       const gutter = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight)
       const available = viewport.clientWidth - gutter
-      setScale(Math.min(1, available / SHEET_WIDTH))
+      setScale(available > 0 ? available / SHEET_WIDTH : 1)
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -191,7 +191,7 @@ export default function ReportPage() {
           <p className="report-page-caption report-no-print" role="status">
             {pdfState === 'error'
               ? 'This browser could not build the PDF — use Print instead, which produces the same one-page layout.'
-              : 'US Letter landscape · 11 × 8.5 in · one page. Download the PDF for full-size reading and printing.'}
+              : 'Scaled to fit your screen · prints and downloads as one US Letter landscape page (11 × 8.5 in).'}
           </p>
         </>
       ) : null}

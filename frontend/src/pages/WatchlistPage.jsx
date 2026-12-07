@@ -4,9 +4,9 @@ import { ArrowLeft, Bell, Building2, LogOut, Trash2 } from 'lucide-react'
 import { fetchMe, fetchWatchlist, logout, removeWatchlist } from '../services/api'
 
 const MARKET_STYLES = {
-  US: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
-  HK: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  CN: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+  US: 'bg-navy-tint text-navy-2 border-navy/30',
+  HK: 'bg-gold-tint text-gold-ink border-gold',
+  CN: 'bg-danger-tint text-danger border-danger/30',
 }
 
 export default function WatchlistPage() {
@@ -70,13 +70,13 @@ export default function WatchlistPage() {
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="p-2 bg-slate-900 border border-slate-800 rounded-xl hover:bg-slate-800 transition-colors"
+            className="p-2 bg-paper border border-line rounded-xl hover:bg-paper-2 transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-slate-300" />
+            <ArrowLeft className="w-5 h-5 text-ink-3" />
           </button>
           <div className="flex-1 min-w-[200px]">
-            <h1 className="text-2xl font-semibold text-slate-100">My watchlist</h1>
-            <p className="text-sm text-slate-500">
+            <h1 className="text-2xl font-semibold font-display text-ink">My watchlist</h1>
+            <p className="text-sm text-muted-2">
               {account ? `Signed in as ${account.email}` : 'Save the companies you research. Email alerts are coming soon.'}
             </p>
           </div>
@@ -84,7 +84,7 @@ export default function WatchlistPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-300 hover:bg-slate-800"
+              className="inline-flex items-center gap-2 rounded-xl border border-line-2 bg-paper px-3 py-2 text-sm text-ink-3 hover:bg-paper-2"
             >
               <LogOut className="w-4 h-4" />
               Sign out
@@ -93,31 +93,31 @@ export default function WatchlistPage() {
         </div>
 
         {welcome ? (
-          <div className="mb-5 rounded-xl border border-emerald-700/50 bg-emerald-900/20 px-4 py-3 text-sm text-emerald-200">
+          <div className="mb-5 rounded-xl border border-success/40 bg-success-tint px-4 py-3 text-sm text-success">
             You are signed in. Save companies to your watchlist — email alerts are coming soon and are not yet active.
           </div>
         ) : null}
 
         {error ? (
-          <div className="mb-5 rounded-xl border border-rose-800 bg-rose-900/20 px-4 py-3 text-sm text-rose-200">
+          <div className="mb-5 rounded-xl border border-danger/40 bg-danger-tint px-4 py-3 text-sm text-danger">
             {error}
           </div>
         ) : null}
 
         {loading ? (
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-10 text-center text-slate-400">
+          <div className="rounded-2xl border border-line bg-paper p-10 text-center text-muted">
             Loading your watchlist…
           </div>
         ) : items.length === 0 ? (
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-10 text-center">
-            <Bell className="w-10 h-10 text-slate-600 mx-auto mb-4" />
-            <p className="text-slate-200 font-medium">No companies saved yet</p>
-            <p className="text-sm text-slate-500 mt-1 mb-5">
+          <div className="rounded-2xl border border-line bg-paper p-10 text-center">
+            <Bell className="w-10 h-10 text-faint mx-auto mb-4" />
+            <p className="text-ink-2 font-medium">No companies saved yet</p>
+            <p className="text-sm text-muted-2 mt-1 mb-5">
               Open any company or one-page report and choose “Save to watchlist”.
             </p>
             <Link
               to="/"
-              className="inline-flex rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500"
+              className="inline-flex rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy-2"
             >
               Find a company
             </Link>
@@ -127,30 +127,30 @@ export default function WatchlistPage() {
             {items.map((item) => (
               <li
                 key={item.ticker}
-                className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-4"
+                className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-paper p-4"
               >
-                <div className="p-2.5 bg-slate-800 rounded-xl">
-                  <Building2 className="w-5 h-5 text-slate-300" />
+                <div className="p-2.5 bg-paper-2 rounded-xl">
+                  <Building2 className="w-5 h-5 text-ink-3" />
                 </div>
                 <div className="flex-1 min-w-[180px]">
                   <div className="flex items-center gap-2">
                     <Link
                       to={`/company/${item.ticker}`}
-                      className="text-slate-100 font-semibold hover:text-blue-300"
+                      className="text-ink font-semibold hover:text-navy-2"
                     >
                       {item.company_name || item.ticker}
                     </Link>
                     <span
                       className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${
-                        MARKET_STYLES[item.market] || 'bg-slate-800 text-slate-300 border-slate-700'
+                        MARKET_STYLES[item.market] || 'bg-paper-2 text-ink-3 border-line-2'
                       }`}
                     >
                       {item.market}
                     </span>
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                    <span className="font-mono text-blue-400">{item.ticker}</span>
-                    <Link to={`/company/${item.ticker}/report`} className="hover:text-slate-300">
+                  <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-2">
+                    <span className="font-mono text-navy">{item.ticker}</span>
+                    <Link to={`/company/${item.ticker}/report`} className="hover:text-ink-3">
                       One-page report
                     </Link>
                   </div>
@@ -159,7 +159,7 @@ export default function WatchlistPage() {
                   type="button"
                   onClick={() => handleUnfollow(item)}
                   disabled={busyTicker === item.ticker}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-700 px-3 py-2 text-sm text-slate-300 hover:border-rose-700 hover:text-rose-300 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-xl border border-line-2 px-3 py-2 text-sm text-ink-3 hover:border-danger hover:text-danger disabled:opacity-60"
                 >
                   <Trash2 className="w-4 h-4" />
                   {busyTicker === item.ticker ? 'Removing…' : 'Remove'}

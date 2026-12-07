@@ -26,13 +26,16 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 relative">
       <div className="text-center mb-10 max-w-2xl">
-        <span className="inline-block rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-emerald-300 mb-4">
+        <div className="font-display text-sm font-semibold uppercase tracking-[0.3em] text-navy mb-5">
+          COMLB
+        </div>
+        <span className="inline-block rounded-full border border-success/40 bg-success-tint px-3 py-1 text-xs font-semibold uppercase tracking-wide text-success mb-4">
           Free beta
         </span>
-        <h1 className="text-3xl md:text-4xl font-bold text-slate-100 mb-4">
+        <h1 className="text-3xl md:text-4xl font-bold font-display text-ink mb-4">
           Research US, Hong Kong and China stocks in one place
         </h1>
-        <p className="text-lg text-slate-400 mx-auto">
+        <p className="text-lg text-muted mx-auto">
           Explore up to ten years of financial history, company milestones and peer comparisons.
           Open a printable company report — no account required.
         </p>
@@ -43,20 +46,20 @@ export default function LandingPage() {
       </div>
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-sm">
-        <span className="text-slate-500">Try a sample report:</span>
+        <span className="text-muted-2">Try a sample report:</span>
         {SAMPLES.map((sample) => (
           <Link
             key={sample.ticker}
             to={`/company/${sample.ticker}/report`}
             onClick={() => track('sample_report_clicked', { ticker: sample.ticker, market: sample.market })}
-            className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-slate-200 hover:border-blue-500/50 hover:text-blue-300 transition-colors"
+            className="rounded-xl border border-line-2 bg-paper px-4 py-2 text-ink-2 hover:border-navy/50 hover:text-navy-2 transition-colors"
           >
-            {sample.label} <span className="text-slate-500 font-mono text-xs">{sample.ticker}</span>
+            {sample.label} <span className="text-muted-2 font-mono text-xs">{sample.ticker}</span>
           </Link>
         ))}
       </div>
 
-      <p className="mt-10 max-w-2xl text-center text-xs text-slate-600">
+      <p className="mt-10 max-w-2xl text-center text-xs text-faint">
         Sources: U.S. SEC EDGAR · Yahoo Finance · AKShare (HKEX/CNINFO/Eastmoney public sources) ·
         Wikipedia (CC BY-SA 4.0) · Frankfurter / ECB exchange rates.
         Informational purposes only — not investment advice.
@@ -67,7 +70,7 @@ export default function LandingPage() {
         href="https://docs.google.com/forms/d/e/1FAIpQLSeXqA3Ty2vS4NKAMKVIJ0cq-17-a92GZF9xwoAsl7jkIQlshg/viewform?usp=publish-editor"
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed bottom-6 right-6 flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-full text-sm text-slate-300 transition-colors shadow-lg"
+        className="fixed bottom-6 right-6 flex items-center gap-2 px-4 py-2 bg-paper-2 hover:bg-paper-3 border border-line-2 rounded-full text-sm text-ink-3 transition-colors shadow-sheet"
       >
         <Mail className="w-4 h-4" />
         Contact Us

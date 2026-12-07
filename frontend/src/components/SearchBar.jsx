@@ -101,12 +101,12 @@ export default function SearchBar({ onSearch, loading }) {
             onKeyDown={handleKeyDown}
             onFocus={() => results.length > 0 && setShowDropdown(true)}
             placeholder="Search US, HK, or China stocks (e.g. AAPL, 0700.HK, 600519)..."
-            className="w-full bg-slate-900 border border-slate-700 rounded-2xl py-4 pl-6 pr-16 text-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-xl"
+            className="w-full bg-paper border border-line-2 rounded-2xl py-4 pl-6 pr-16 text-lg text-ink placeholder-faint focus:outline-none focus:ring-2 focus:ring-navy focus:border-transparent shadow-sheet"
           />
           <button
             type="submit"
             disabled={loading}
-            className="absolute right-2 p-2 bg-blue-600 hover:bg-blue-500 disabled:bg-slate-700 rounded-xl transition-colors"
+            className="absolute right-2 p-2 bg-navy hover:bg-navy-2 disabled:bg-navy disabled:opacity-50 rounded-xl transition-colors"
           >
             <Search className="w-6 h-6 text-white" />
           </button>
@@ -115,7 +115,7 @@ export default function SearchBar({ onSearch, loading }) {
 
       {/* Dropdown */}
       {showDropdown && results.length > 0 && (
-        <div className="absolute z-50 w-full mt-2 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl overflow-hidden">
+        <div className="absolute z-50 w-full mt-2 bg-paper border border-line-2 rounded-xl shadow-sheet-lg overflow-hidden">
           {results.map((result, idx) => (
             <button
               key={result.ticker}
@@ -123,16 +123,16 @@ export default function SearchBar({ onSearch, loading }) {
               onClick={() => selectResult(result)}
               className={`w-full px-6 py-3 text-left flex items-center gap-4 transition-colors ${
                 idx === selectedIndex
-                  ? 'bg-blue-600/30'
-                  : 'hover:bg-slate-800'
+                  ? 'bg-navy-tint'
+                  : 'hover:bg-paper-2'
               }`}
             >
-              <span className="font-mono text-blue-400 font-semibold w-24">
+              <span className="font-mono text-navy font-semibold w-24">
                 {result.ticker}
               </span>
-              <span className="text-slate-300 truncate">{result.name}</span>
+              <span className="text-ink-3 truncate">{result.name}</span>
               {result.exchange && (
-                <span className="text-xs px-2 py-0.5 bg-amber-600/30 text-amber-400 rounded">
+                <span className="text-xs px-2 py-0.5 bg-gold-tint text-gold-ink rounded">
                   {result.exchange}
                 </span>
               )}

@@ -2,33 +2,76 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  color-scheme: light;
+}
+
 body {
-  @apply bg-slate-950 text-slate-100 antialiased;
+  @apply bg-desk text-ink antialiased;
+}
+
+::selection {
+  background: #f0e2c2;
+  color: #1b1917;
+}
+
+/* Scrollbars in the paper palette, everywhere the app scrolls. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #8a8274 #cfc8bb;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #cfc8bb;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #8a8274;
+  border: 2px solid #cfc8bb;
+  border-radius: 6px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #14324d;
+}
+
+*::-webkit-scrollbar-corner {
+  background: #cfc8bb;
+}
+
+:focus-visible {
+  outline: 2px solid #14324d;
+  outline-offset: 2px;
 }
 
 .financial-table th,
 .financial-table td {
-  @apply px-2 py-1.5 text-xs border-b border-slate-800 align-top;
+  @apply px-2 py-1.5 text-xs border-b border-line align-top;
 }
 
 .financial-table th {
-  @apply text-left text-slate-400 font-medium sticky top-0 bg-slate-900;
+  @apply text-left text-muted font-medium sticky top-0 bg-paper;
 }
 
 .markdown-body h1,
 .markdown-body h2,
 .markdown-body h3 {
-  @apply text-slate-100 font-semibold mt-4 mb-2;
+  @apply text-ink font-semibold mt-4 mb-2;
 }
 
 .markdown-body p {
-  @apply text-slate-300 mb-2 leading-relaxed;
+  @apply text-ink-3 mb-2 leading-relaxed;
 }
 
 .markdown-body ul {
-  @apply list-disc list-inside text-slate-300 mb-2;
+  @apply list-disc list-inside text-ink-3 mb-2;
 }
 
 .markdown-body strong {
-  @apply text-slate-100;
+  @apply text-ink;
 }

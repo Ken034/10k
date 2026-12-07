@@ -6,7 +6,7 @@ import { addWatchlist, fetchMe, fetchWatchlist, removeWatchlist } from '../servi
 const VARIANTS = {
   report: '',
   amber:
-    'inline-flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-sm font-medium text-emerald-200 hover:bg-emerald-500/20 transition-colors disabled:opacity-60',
+    'inline-flex items-center gap-2 rounded-xl border border-line-2 bg-paper px-4 py-2.5 text-sm font-medium text-ink-2 hover:bg-paper-2 transition-colors disabled:opacity-60',
 }
 
 export default function FollowButton({ ticker, companyName, variant = 'amber', className = '' }) {
