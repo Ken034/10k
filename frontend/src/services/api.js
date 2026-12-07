@@ -13,6 +13,7 @@ export const fetchReport = (ticker) => api.get(`/company/${ticker}/report`)
 export const fetchPeers = (ticker, { limit = 6, extra } = {}) =>
   api.get(`/company/${ticker}/peers`, { params: { limit, ...(extra ? { extra } : {}) } })
 export const fetchRecentFilings = () => api.get('/filings/recent')
+export const fetchValueScreen = () => api.get('/screen/value')
 export const searchCompanies = (query) => api.get(`/company/search?q=${encodeURIComponent(query)}`)
 
 export const requestMagicLink = (email) => api.post('/auth/request-link', { email })
