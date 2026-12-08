@@ -5,7 +5,7 @@
       "destination": "https://sec-analyst-api-fjnz.onrender.com/api/:path*"
     },
     {
-      "source": "/((?!assets/).*)",
+      "source": "/((?!assets/|business-failure/).*)",
       "destination": "/index.html"
     }
   ]

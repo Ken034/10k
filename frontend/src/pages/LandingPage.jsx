@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Mail } from 'lucide-react'
+import { BookOpen, Mail } from 'lucide-react'
 import SearchBar from '../components/SearchBar'
 import ValueScreen from '../components/ValueScreen'
 import { warmUpBackend } from '../services/api'
@@ -60,6 +60,14 @@ export default function LandingPage() {
             </Link>
           ))}
         </div>
+
+        <Link
+          to="/business-failure"
+          className="mt-5 inline-flex items-center gap-2 text-sm text-muted hover:text-navy transition-colors"
+        >
+          <BookOpen className="w-4 h-4" />
+          Business Failure case studies
+        </Link>
       </div>
 
       <ValueScreen />

@@ -5,6 +5,7 @@ import CompanyPage from './pages/CompanyPage'
 import ReportPage from './pages/ReportPage'
 import LoginPage from './pages/LoginPage'
 import WatchlistPage from './pages/WatchlistPage'
+import BusinessFailurePage from './pages/BusinessFailurePage'
 
 const BASE_URL = 'https://www.comlb29.com'
 
@@ -43,6 +44,7 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/company/:ticker" element={<CompanyPage />} />
         <Route path="/company/:ticker/report" element={<ReportPage />} />
+        <Route path="/business-failure" element={<BusinessFailurePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/watchlist" element={<WatchlistPage />} />
       </Routes>
