@@ -1,4 +1,4 @@
-"""Watchlist API for annual-report alerts."""
+"""Watchlist API for filing alerts."""
 from __future__ import annotations
 
 from typing import Optional

@@ -1,4 +1,4 @@
-"""Run the annual-filing watcher and notification queue once.
+"""Run the filing watcher and notification queue once.
 
 Usage:
     python -m app.jobs.watch_filings --once
@@ -42,7 +42,7 @@ async def run_once(days: Optional[int] = None) -> Dict[str, Any]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run the COMLB annual-filing watcher once.")
+    parser = argparse.ArgumentParser(description="Run the COMLB filing watcher once.")
     parser.add_argument("--once", action="store_true", help="Required flag: run a single pass.")
     parser.add_argument(
         "--days",

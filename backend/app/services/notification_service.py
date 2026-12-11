@@ -1,4 +1,4 @@
-"""Send one email per user/company/fiscal-period when a new annual filing lands."""
+"""Send one email per user/company/fiscal-period when a new filing lands."""
 from __future__ import annotations
 
 import asyncio
@@ -65,6 +65,8 @@ def _filing_label(event: FilingEvent) -> str:
         return "10-K annual report"
     if event.form == "20-F":
         return "20-F annual report"
+    if event.form == "10-Q":
+        return "10-Q quarterly report"
     if event.form == "ANNUAL RESULTS":
         return "annual results announcement"
     return "annual report"
@@ -133,7 +135,7 @@ def build_notification_email(
         )
 
     attachment_note = (
-        "The one-page COMLB report is attached as a PDF."
+        "The latest one-page COMLB report is attached as a PDF."
         if report
         else "The one-page PDF could not be built from the available statements; the filing link below is authoritative."
     )
@@ -142,10 +144,10 @@ def build_notification_email(
 <!doctype html>
 <html><body style="margin:0;padding:24px;background:#020617;font-family:'Courier New',Courier,monospace;color:#e2e8f0;">
   <div style="max-width:560px;margin:0 auto;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:28px;">
-    <div style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#60a5fa;font-weight:700;">COMLB annual filing alert</div>
+    <div style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#60a5fa;font-weight:700;">COMLB filing alert</div>
     <h1 style="font-size:22px;line-height:1.3;margin:10px 0 8px;color:#f8fafc;">{html.escape(name)} filed its {html.escape(period)} {html.escape(label)}</h1>
     <p style="font-size:14px;line-height:1.65;color:#94a3b8;margin:0 0 8px;">
-      {html.escape(ticker)} published a new annual filing on
+      {html.escape(ticker)} published a new filing on
       {html.escape(event.filed_at.strftime('%d %b %Y') if event.filed_at else 'a recent date')}.
       {html.escape(attachment_note)}
     </p>
@@ -166,7 +168,7 @@ def build_notification_email(
 
     metric_text = "\n".join(f"  {key}: {value}" for key, value in rows)
     text = (
-        f"COMLB annual filing alert\n\n"
+        f"COMLB filing alert\n\n"
         f"{name} ({ticker}) filed its {period} {label}.\n"
         f"{attachment_note}\n\n"
         f"{metric_text}\n\n"
@@ -221,7 +223,7 @@ async def _claim_notification(
 async def process_notifications(
     session: AsyncSession, days: Optional[int] = None
 ) -> Dict[str, Any]:
-    """Send alerts for annual filings inside the lookback window.
+    """Send alerts for filings inside the lookback window.
 
     Dedupe is enforced twice: a pre-check here and the unique constraint on
     notifications(user_id, ticker, fiscal_period). A claimed row is written

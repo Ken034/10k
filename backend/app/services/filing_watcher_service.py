@@ -1,13 +1,12 @@
-"""Discover new annual filings for watchlisted companies.
+"""Discover new filings for watchlisted companies.
 
 Sources:
-- US: SEC submissions JSON (10-K / 20-F)
+- US: SEC submissions JSON (10-K / 20-F annual, 10-Q quarterly)
 - HK: HKEXnews "Annual Results" title search
 - CN: CNINFO annual-report category
 
-The watcher is deliberately conservative: only annual documents trigger alerts,
-every source request is spaced out, and FilingEvent rows are unique per
-market/ticker/form/fiscal period.
+The watcher is deliberately conservative: every source request is spaced out and
+FilingEvent rows are unique per market/ticker/form/fiscal period.
 """
 from __future__ import annotations
 
@@ -46,6 +45,7 @@ _YEAR_RE = re.compile(r"(?:19|20)\d{2}")
 _YEAR_ENDED_RE = re.compile(
     r"(?:YEAR|PERIOD)\s+ENDED[^\d]{0,40}((?:19|20)\d{2})", re.IGNORECASE
 )
+US_FORMS = ("10-K", "20-F", "10-Q")
 
 
 def utcnow() -> datetime:
@@ -71,6 +71,14 @@ def _fiscal_year(text: str, fallback: int) -> str:
     if years:
         return years[-1]
     return str(fallback)
+
+
+def _period_for(form: str, report_date: str, filed_at: datetime) -> str:
+    if form == "10-Q":
+        period_end = _parse_date(str(report_date)[:10]) or filed_at
+        quarter = (period_end.month - 1) // 3 + 1
+        return f"{period_end.year}-Q{quarter}"
+    return str(report_date)[:4] or str(filed_at.year)
 
 
 def _dedupe_by_period(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -106,7 +114,7 @@ async def discover_us_filings(ticker: str, days: int) -> List[Dict[str, Any]]:
 
     filings: List[Dict[str, Any]] = []
     for index, form in enumerate(forms):
-        if form not in ("10-K", "20-F"):
+        if form not in US_FORMS:
             continue
         filed_at = _parse_date(filing_dates[index] if index < len(filing_dates) else None)
         if filed_at is None or filed_at < cutoff:
@@ -115,7 +123,7 @@ async def discover_us_filings(ticker: str, days: int) -> List[Dict[str, Any]]:
         accession = accessions[index] if index < len(accessions) else ""
         document = primary_docs[index] if index < len(primary_docs) else ""
         report_date = report_dates[index] if index < len(report_dates) else ""
-        fiscal_period = str(report_date)[:4] or str(filed_at.year)
+        fiscal_period = _period_for(form, report_date, filed_at)
 
         if document:
             url = (
@@ -347,7 +355,7 @@ async def discover_filings_for_item(ticker: str, market: str, days: int) -> List
 async def upsert_filing_event(
     session: AsyncSession, filing: Dict[str, Any]
 ) -> Optional[FilingEvent]:
-    """Insert one annual filing, returning None when it is already known."""
+    """Insert one filing, returning None when it is already known."""
     existing = await session.scalar(
         select(FilingEvent.id).where(
             FilingEvent.market == filing["market"],
@@ -384,7 +392,7 @@ async def upsert_filing_event(
 
 
 async def watch_all(session: AsyncSession, days: Optional[int] = None) -> List[FilingEvent]:
-    """Poll every distinct watchlisted ticker and persist newly seen annual filings."""
+    """Poll every distinct watchlisted ticker and persist newly seen filings."""
     lookback = days or settings.watcher_lookback_days
     pairs = (
         await session.execute(
