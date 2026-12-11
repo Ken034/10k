@@ -14,7 +14,7 @@ An agentic web app for Mulerun that monitors SEC EDGAR for new 10-K and 20-F fil
 - **CAGR summary** — 5/10/15-year compound growth.
 - **One-page equity report** — Value Line-style layout with 10-year record, projections, own 1–5 rating and print/PDF view (no Value Line marks or rankings are used).
 - **Competitive landscape** — `GET /api/company/{ticker}/peers` returns the subject plus up to 8 peers with the same industry and similar revenue, shown below the report as a table (subject highlighted, click-through to peer reports) and a growth-vs-margin scatter. Peers can be swapped for the session from the UI.
-- **Annual-report email alerts** — passwordless magic-link sign-in, a watchlist, SEC/HKEX/CNINFO filing watching, and an email with the one-page report attached as a PDF. A dry-run mailer writes `.eml` files locally, so the full loop can be exercised without mail credentials.
+- **Filing email alerts** — passwordless magic-link sign-in, a watchlist, SEC/HKEX/CNINFO filing watching (10-K, 20-F and 10-Q for US names), and an email with the one-page report attached as a PDF. A dry-run mailer writes `.eml` files locally, so the full loop can be exercised without mail credentials.
 - **Background pre-fetch** — caches S&P 500 companies daily.
 - **PostgreSQL storage** with analyst-friendly views.
 
@@ -81,13 +81,13 @@ The Vite dev server proxies `/api` to `http://localhost:8000`.
    company name.
 3. **Watch filings.** A daily APScheduler job (default 06:00) polls every distinct
    watchlisted ticker:
-   - US: SEC submissions JSON, `10-K` and `20-F`
+   - US: SEC submissions JSON, `10-K`, `20-F` and `10-Q`
    - HK: HKEXnews "Annual Results" announcement search
    - CN: CNINFO annual-report category
 
    Found filings are stored in `filing_events`, unique per
    market/ticker/form/fiscal period.
-4. **Notify.** For each new annual filing with active subscribers, the backend
+4. **Notify.** For each new filing with active subscribers, the backend
    builds the report payload, renders the one-page PDF, and emails it with the
    original filing link and a one-click unsubscribe link. A unique constraint on
    `notifications(user_id, ticker, fiscal_period)` guarantees at most one email
@@ -142,6 +142,66 @@ one-page text PDF is generated so alerts still carry a valid attachment.
 | `SMTP_*` or `RESEND_API_KEY` | Real delivery credentials |
 | `WATCHER_ENABLED`, `WATCHER_HOUR`, `WATCHER_LOOKBACK_DAYS` | Daily watcher schedule and window |
 | `CHROMIUM_BIN` | Optional path to a Chromium/Chrome binary |
+| `CRON_TOKEN` | Shared secret required by `POST /api/jobs/weekly-screen` |
+| `FEED_EXPLORATION_RATIO` | Share of feed slots reserved for unseen topics (default `0.18`) |
+| `ANON_COOKIE_NAME` | Cookie that keeps an anonymous feed profile stable |
+
+## Failure stories, long reads, founders and the feed
+
+Content lives in `backend/content/` as sourced JSON; word counts and reading
+times are computed at load time.
+
+- `GET /api/stories/today`, `GET /api/stories`, `GET /api/stories/{slug}` — 20
+  short post-mortems. Today's pick rotates deterministically by UTC date, so it
+  is stable for every reader during the day.
+- `GET /api/articles`, `GET /api/articles/{slug}` — six 800–1200 word case
+  studies with sections and sources.
+- `GET /api/founders`, `GET /api/founders/{slug}` — six founder profiles.
+- `GET /api/feed?limit=&cursor=` — ranked reading feed. Ranking uses tag
+  affinity from views/clicks/saves with a 14-day half-life, recency, type
+  priors, about 18% exploration and a seven-day seen-item dedupe. The cursor is
+  a snapshot offset, so paging is stable and never repeats a card.
+- `GET/PUT /api/feed/interests` — five topic chips (`fraud`, `retail`,
+  `founder`, `deep-value`, `filings`); the selection is stored on a signed-in
+  user or an anonymous profile cookie.
+- `POST /api/feed/events` — `impression`, `view`, `click` or `save` events used
+  by the affinity model.
+
+The frontend exposes `/stories`, `/stories/:slug`, `/articles/:slug`,
+`/founders/:slug` and `/value-radar`, plus the feed on the home page with topic
+chips and load-more.
+
+## Weekly value screen and digest
+
+`GET /api/screener/pe-value` screens the cached US/HK/CN universe for
+`0 < P/E < 3`, positive net income and debt-to-equity of at most 0.5 (a
+net-debt/market-cap fallback is used when statement debt is unavailable). Banks,
+insurers and funds are excluded, price must be positive, and a market-specific
+size floor applies. Each row carries a short leverage note.
+
+- `GET /api/screener/pe-value/weekly?week=YYYY-Www&format=json|html` returns the
+  stored snapshot for an ISO week. The current week is generated on first read;
+  past weeks return 404.
+- `POST /api/jobs/weekly-screen` with header `X-Cron-Token` snapshots the week
+  and sends the digest through the configured mailer. A missing or wrong token
+  returns 401 and an unset `CRON_TOKEN` returns 503. The digest is idempotent
+  per week.
+
+### Scheduled jobs
+
+```bash
+# Monday 07:00 UTC — weekly screen snapshot + digest
+curl -fsS -X POST "https://<api-host>/api/jobs/weekly-screen" \
+  -H "X-Cron-Token: $CRON_TOKEN"
+
+# Daily 06:00 UTC — watchlists and filing alerts (10-K/20-F/10-Q for US names)
+cd backend && MAILER=dryrun python -m app.jobs.watch_filings --once --days 365
+```
+
+The in-process APScheduler runs the filing watcher when
+`WATCHER_ENABLED=true`. Point a Render cron job (or any scheduler) at the curl
+command for the weekly digest. Both paths respect `MAILER`; `dryrun` writes
+`.eml` files and never contacts an SMTP server.
 
 ## Peer comparison (competitive landscape)
 
