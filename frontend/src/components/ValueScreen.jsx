@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { fetchValueScreen } from '../services/api'
+import { fetchPeValueScreen } from '../services/api'
 
 const MARKET_LABEL = { US: 'US', HK: 'Hong Kong', CN: 'China' }
 const SYMBOL = { USD: '$', HKD: 'HK$', CNY: 'RMB ' }
@@ -17,19 +17,13 @@ const formatMarketCap = (value, currency) => {
   return `${symbol}${value.toLocaleString()}`
 }
 
-const formatDate = (iso) => {
-  if (!iso) return ''
-  const date = new Date(iso)
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
-}
-
 export default function ValueScreen() {
   const [screen, setScreen] = useState(null)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     let cancelled = false
-    fetchValueScreen()
+    fetchPeValueScreen()
       .then(({ data }) => {
         if (!cancelled) setScreen(data)
       })
@@ -44,88 +38,63 @@ export default function ValueScreen() {
   if (failed || !screen) return null
 
   const results = screen.results || []
-  const band = (screen.markets || []).reduce((total, market) => total + (market.band || 0), 0)
-  const asOf = formatDate(screen.as_of)
 
   return (
-    <section className="w-full max-w-4xl mt-14">
-      <div className="text-center mb-6">
-        <div className="font-display text-xs font-semibold uppercase tracking-[0.3em] text-navy mb-3">
+    <section className="mt-14 w-full max-w-4xl">
+      <div className="mb-6 text-center">
+        <div className="mb-3 font-display text-xs font-semibold uppercase tracking-[0.3em] text-navy">
           Weekly screen
         </div>
-        <h2 className="text-2xl md:text-3xl font-bold font-display text-ink mb-3">
-          Cheap and nearly debt-free
+        <h2 className="mb-3 font-display text-2xl font-bold text-ink md:text-3xl">
+          Cheap, profitable and barely levered
         </h2>
-        <p className="text-sm md:text-base text-muted max-w-2xl mx-auto">
-          Every week we sweep the NYSE, Nasdaq, Hong Kong, Shanghai and Shenzhen listings for companies
-          trading under 3× earnings whose total debt is 10% or less of their assets.
+        <p className="mx-auto max-w-2xl text-sm text-muted md:text-base">
+          We sweep US, Hong Kong and China listings for companies under 3× earnings, with positive net
+          income and debt at or below half of equity. Banks and insurers are left out.
         </p>
       </div>
 
       {results.length === 0 ? (
         <p className="text-center text-sm text-muted-2">
-          The next screen runs this week — check back shortly.
+          No name cleared every threshold this week — the screen stays empty rather than loosening the rules.
         </p>
       ) : (
         <>
-          <p className="text-center text-xs text-muted-2 mb-4">
-            {asOf ? `Screened ${asOf} · ` : ''}
-            {band.toLocaleString()} listings under 3× earnings · {results.length} with almost no debt
-          </p>
-
-          <div className="rounded-xl border border-line-2 overflow-x-auto bg-paper">
-            <table className="w-full min-w-[640px] border-collapse text-sm">
-              <thead>
-                <tr className="bg-paper-2">
-                  <th className="text-left font-semibold text-ink-3 px-4 py-3 border-b border-line-2">Company</th>
-                  <th className="text-left font-semibold text-muted px-3 py-3 border-b border-line-2">Market</th>
-                  <th className="text-right font-semibold text-muted px-3 py-3 border-b border-line-2">Price</th>
-                  <th className="text-right font-semibold text-muted px-3 py-3 border-b border-line-2">P/E</th>
-                  <th className="text-right font-semibold text-muted px-3 py-3 border-b border-line-2">Debt / assets</th>
-                  <th className="text-right font-semibold text-muted px-4 py-3 border-b border-line-2">Market cap</th>
-                </tr>
-              </thead>
-              <tbody>
-                {results.map((row, index) => (
-                  <tr key={row.ticker} className={index % 2 === 0 ? 'bg-paper' : 'bg-paper-2'}>
-                    <td className="px-4 py-3 border-b border-line">
-                      <Link to={`/company/${row.ticker}`} className="text-ink-2 hover:text-navy-2 transition-colors">
-                        {row.name}
-                      </Link>
-                      <span className="ml-2 text-xs text-muted-2 font-mono">{row.ticker}</span>
-                    </td>
-                    <td className="px-3 py-3 border-b border-line text-muted whitespace-nowrap">
-                      {MARKET_LABEL[row.market] || row.market}
-                    </td>
-                    <td className="px-3 py-3 border-b border-line text-right tabular-nums whitespace-nowrap">
-                      {formatPrice(row.price, row.currency)}
-                    </td>
-                    <td className="px-3 py-3 border-b border-line text-right tabular-nums whitespace-nowrap">
-                      {row.pe?.toFixed(2)}
-                    </td>
-                    <td className="px-3 py-3 border-b border-line text-right tabular-nums whitespace-nowrap">
-                      {(row.debt_to_assets * 100).toFixed(2)}%
-                    </td>
-                    <td className="px-4 py-3 border-b border-line text-right tabular-nums whitespace-nowrap">
-                      {formatMarketCap(row.market_cap, row.currency)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {results.slice(0, 4).map((row) => (
+              <Link
+                key={`${row.market}:${row.ticker}`}
+                to="/value-radar"
+                className="flex items-center justify-between gap-3 rounded-xl border border-line-2 bg-paper p-4 transition-colors hover:border-navy/40"
+              >
+                <div className="min-w-0">
+                  <div className="truncate font-semibold text-ink">{row.name}</div>
+                  <div className="mt-0.5 font-mono text-xs text-muted-2">
+                    {row.ticker} · {MARKET_LABEL[row.market] || row.market} · {row.note}
+                  </div>
+                </div>
+                <div className="shrink-0 text-right">
+                  <div className="text-sm font-semibold tabular-nums text-navy">{row.pe?.toFixed(2)}× P/E</div>
+                  <div className="mt-0.5 text-xs tabular-nums text-muted-2">
+                    {formatPrice(row.price, row.currency)} · {formatMarketCap(row.market_cap, row.currency)}
+                  </div>
+                </div>
+              </Link>
+            ))}
           </div>
 
-          <p className="sm:hidden mt-2 text-xs text-muted-2">
-            Swipe sideways for price, P/E, debt and market cap.
-          </p>
-
-          <p className="mt-3 text-xs text-faint">
-            Prices and earnings from Yahoo Finance and Sina; debt and assets from the latest reported balance
-            sheet. Banks, insurers and funds are left out, and small listings are skipped (under US$50M, HK$200M
-            or RMB 200M of market value). Informational purposes only — not investment advice.
-          </p>
+          <div className="mt-4 text-center">
+            <Link to="/value-radar" className="inline-flex min-h-[44px] items-center text-sm font-semibold text-navy">
+              See all {results.length} names on Value Radar →
+            </Link>
+          </div>
         </>
       )}
+
+      <p className="mt-3 text-xs text-faint">
+        Screen reads the latest cached quotes and statements. Cheap is not the same as mispriced; each row is
+        a starting point, not investment advice.
+      </p>
     </section>
   )
 }

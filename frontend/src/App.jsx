@@ -6,6 +6,12 @@ import ReportPage from './pages/ReportPage'
 import LoginPage from './pages/LoginPage'
 import WatchlistPage from './pages/WatchlistPage'
 import BusinessFailurePage from './pages/BusinessFailurePage'
+import StoriesPage from './pages/StoriesPage'
+import StoryDetailPage from './pages/StoryDetailPage'
+import ValueRadarPage from './pages/ValueRadarPage'
+import ArticlePage from './pages/ArticlePage'
+import FounderPage from './pages/FounderPage'
+import SiteHeader from './components/SiteHeader'
 
 const BASE_URL = 'https://www.comlb29.com'
 
@@ -37,17 +43,28 @@ function RouteMeta() {
 }
 
 function App() {
+  const { pathname } = useLocation()
+  const showChrome = !pathname.startsWith('/company/') && !pathname.startsWith('/login')
+
   return (
     <>
       <RouteMeta />
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/company/:ticker" element={<CompanyPage />} />
-        <Route path="/company/:ticker/report" element={<ReportPage />} />
-        <Route path="/business-failure" element={<BusinessFailurePage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/watchlist" element={<WatchlistPage />} />
-      </Routes>
+      {showChrome && <SiteHeader />}
+      <div className={showChrome ? 'pb-16 md:pb-0' : ''}>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/company/:ticker" element={<CompanyPage />} />
+          <Route path="/company/:ticker/report" element={<ReportPage />} />
+          <Route path="/business-failure" element={<BusinessFailurePage />} />
+          <Route path="/stories" element={<StoriesPage />} />
+          <Route path="/stories/:slug" element={<StoryDetailPage />} />
+          <Route path="/value-radar" element={<ValueRadarPage />} />
+          <Route path="/articles/:slug" element={<ArticlePage />} />
+          <Route path="/founders/:slug" element={<FounderPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/watchlist" element={<WatchlistPage />} />
+        </Routes>
+      </div>
     </>
   )
 }

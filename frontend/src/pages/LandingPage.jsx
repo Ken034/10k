@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { BookOpen, Mail } from 'lucide-react'
+import { BookOpen, Mail, Newspaper } from 'lucide-react'
 import SearchBar from '../components/SearchBar'
 import ValueScreen from '../components/ValueScreen'
+import FeedSection from '../components/FeedSection'
 import { warmUpBackend } from '../services/api'
 import { track } from '../services/analytics'
 
@@ -61,14 +62,25 @@ export default function LandingPage() {
           ))}
         </div>
 
-        <Link
-          to="/business-failure"
-          className="mt-5 inline-flex items-center gap-2 text-sm text-muted hover:text-navy transition-colors"
-        >
-          <BookOpen className="w-4 h-4" />
-          Business Failure case studies
-        </Link>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-5 text-sm">
+          <Link
+            to="/stories"
+            className="inline-flex items-center gap-2 text-muted transition-colors hover:text-navy"
+          >
+            <Newspaper className="h-4 w-4" />
+            Failure stories
+          </Link>
+          <Link
+            to="/business-failure"
+            className="inline-flex items-center gap-2 text-muted transition-colors hover:text-navy"
+          >
+            <BookOpen className="h-4 w-4" />
+            Business Failure case studies
+          </Link>
+        </div>
       </div>
+
+      <FeedSection />
 
       <ValueScreen />
 
@@ -83,7 +95,7 @@ export default function LandingPage() {
         href="https://docs.google.com/forms/d/e/1FAIpQLSeXqA3Ty2vS4NKAMKVIJ0cq-17-a92GZF9xwoAsl7jkIQlshg/viewform?usp=publish-editor"
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed bottom-6 right-6 flex items-center gap-2 px-4 py-2 bg-paper-2 hover:bg-paper-3 border border-line-2 rounded-full text-sm text-ink-3 transition-colors shadow-sheet"
+        className="fixed bottom-24 right-4 z-20 flex items-center gap-2 rounded-full border border-line-2 bg-paper-2 px-4 py-2 text-sm text-ink-3 shadow-sheet transition-colors hover:bg-paper-3 md:bottom-6 md:right-6"
       >
         <Mail className="w-4 h-4" />
         Contact Us
