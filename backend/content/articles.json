@@ -1,0 +1,350 @@
+[
+  {
+    "slug": "kodak-profit-pool",
+    "title": "Kodak: when the profit pool moves, not just the product",
+    "subject": "Eastman Kodak",
+    "year": 2012,
+    "category": "disruption",
+    "market": "US",
+    "sector": "Technology",
+    "dek": "Kodak saw digital photography early and still lost the economics of the business. The case is about where profit sits in a value chain, not who owns the camera.",
+    "reading_minutes": 5,
+    "related_story": "kodak-2012",
+    "pdf": "/business-failure/kodak.pdf",
+    "sections": [
+      {
+        "heading": "Background",
+        "paragraphs": [
+          "Eastman Kodak built its franchise on a repeat purchase: film, paper and chemicals for developing and printing photographs. George Eastman's company turned photography from a specialist craft into a consumer habit, and the razor-and-blade logic was unusually clean. The camera could be sold near cost because every photograph consumed film and processing.",
+          "That model made Kodak one of the most recognised consumer brands of the twentieth century. It also concentrated the company's profit in a small number of consumable lines and in the retail photofinishing network that supported them. Kodak owned plants, distribution and a brand that retailers wanted. For decades, the question was how to make more film, not whether film was the right place to make money."
+        ]
+      },
+      {
+        "heading": "The rise",
+        "paragraphs": [
+          "Kodak's position looked like a moat because the installed base of cameras and the network of photo labs reinforced each other. Consumers did not need to understand chemistry; they dropped off a roll and picked up prints. Retailers did not need to build a lab; Kodak and its partners supplied the process. The company earned a margin on every step.",
+          "The first serious warning came from inside the company. Kodak engineers built an early digital camera in the 1970s, and the company invested in digital imaging research for years. But digital capture was a threat to the consumable model: a photo could be viewed and shared without film, paper or a photofinishing trip. Kodak's dilemma was not whether digital would work. It was whether Kodak could replace film profit with something equally durable before film declined.",
+          "Management tried several bridges. Kodak sold digital cameras, entering a hardware category with thin margins and fast obsolescence. It moved into inkjet printers and supplies, hoping to recreate the razor-and-blade model in home printing. It invested in commercial printing and imaging for businesses. Each move had logic, but each competed in a market where Kodak did not automatically own the customer relationship or the profit pool."
+        ]
+      },
+      {
+        "heading": "What broke",
+        "paragraphs": [
+          "The decline of film was faster and more complete than the bridge businesses could offset. Digital cameras, then phones, took the consumer capture moment. Photo sharing moved to software platforms, and printing became an occasional, price-sensitive purchase. Kodak's film volumes fell, but the company still carried plants, pension obligations and retiree health costs built for the old scale.",
+          "The balance sheet made the transition harder. Kodak had commitments to employees and retirees that behaved like a fixed claim on cash, while the declining film business produced less of it. Selling businesses and patents raised money, but asset sales do not create a new earnings engine. The company entered Chapter 11 in January 2012 and later emerged as a smaller commercial imaging business.",
+          "The important point is that Kodak was not blind to digital. It was early. The failure was in converting technical awareness into a business that could carry the company's cost base after the film profit pool drained."
+        ]
+      },
+      {
+        "heading": "Warning signs",
+        "paragraphs": [
+          "The first sign was structural: the company's best customers were buying fewer consumables per camera as digital capture improved. A second sign was financial: the bridge businesses grew revenue but not enough profit to cover the declining film contribution and the legacy liabilities. A third was organisational: Kodak's sales force, retail relationships and manufacturing skills were built around film, not software or commercial printing.",
+          "Investors can look for the same pattern in any transition. Is the new product sold to the same customer with the same economics, or does it require a different channel and a different margin? Does the old profit pool pay for the transition, and for how long? Are legacy obligations fixed while the revenue that supports them is shrinking?"
+        ]
+      },
+      {
+        "heading": "Lessons",
+        "paragraphs": [
+          "Owning the technology is not the same as owning the profit. Kodak was an early digital pioneer, but the value migrated to devices, software and sharing platforms where Kodak had no structural advantage. A transition plan has to identify where the new profit pool sits and why the incumbent can defend a share of it.",
+          "Legacy costs turn a revenue decline into a solvency problem. The pension and retiree-health obligations were not a side issue; they were a claim on the same cash that was supposed to fund the new businesses. When a company says it is investing through a decline, the first question should be how much of the cash is already promised to someone else.",
+          "Finally, a recognised brand is not a distribution strategy. Kodak's brand helped sell film and cameras, but it did not make Kodak the default place to store, share or print a digital photograph. The case is a reminder that disruption often arrives as a change in where the money is made, not as a sudden absence of customer interest.",
+          "There is also a lesson for how management teams measure progress. Kodak could point to digital revenue, patent licensing and new products, but those measures did not show whether the company was replacing the film profit pool. The relevant metric was contribution profit after the cost of capital and legacy obligations, not the number of new businesses. A transition is on track only when the new engine can carry the old cost base, and that test was never met."
+        ]
+      }
+    ],
+    "sources": [
+      { "label": "Wikipedia: Eastman Kodak", "url": "https://en.wikipedia.org/wiki/Eastman_Kodak" },
+      { "label": "SEC EDGAR: Kodak filings", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000031235&type=10-K&dateb=&owner=include&count=40" },
+      { "label": "COMLB case PDF: Kodak", "url": "/business-failure/kodak.pdf" }
+    ]
+  },
+  {
+    "slug": "blockbuster-store-network",
+    "title": "Blockbuster: the store was the product",
+    "subject": "Blockbuster",
+    "year": 2010,
+    "category": "disruption",
+    "market": "US",
+    "sector": "Consumer Cyclical",
+    "dek": "Blockbuster's network of stores was an asset while renting a film required a trip. When the trip disappeared, the network became the cost that could not be closed fast enough.",
+    "reading_minutes": 5,
+    "related_story": "blockbuster-2010",
+    "sections": [
+      {
+        "heading": "Background",
+        "paragraphs": [
+          "Blockbuster grew by putting video rental stores close to customers. The proposition was simple: a broad selection of new releases, a store within reach and a staffed checkout. The company expanded through company-owned stores and, for a time, through acquisitions, becoming the most visible brand in home video rental.",
+          "The economics depended on physical inventory and turns. A new release tape or disc was bought once and rented many times; the faster it turned, the better the return. Late fees encouraged returns and added revenue. Stores had to be staffed and stocked, and leases created a fixed cost that only worked if foot traffic continued."
+        ]
+      },
+      {
+        "heading": "The rise",
+        "paragraphs": [
+          "Blockbuster's scale gave it buying power and shelf space that independent rental shops could not match. It also gave the company a powerful position with studios, which wanted a national outlet for home video. For consumers, the store was convenient and the ritual was familiar: browse, rent, return.",
+          "The first structural challenge came from mail-order DVD rental. Netflix offered a subscription queue and delivered discs to the home, removing the trip and the late fee. The model was slower per title but better for customers who planned ahead, and it built a subscriber relationship that Blockbuster's transactional stores did not have.",
+          "Blockbuster had options. It could have built a mail business aggressively, bought the challenger, or used its stores as a hybrid pickup and return network. It did launch an online rental service and later a streaming service, but the store base and the culture around it remained the centre of gravity. The company was defending a network while the customer was leaving it."
+        ]
+      },
+      {
+        "heading": "What broke",
+        "paragraphs": [
+          "The DVD-by-mail and later streaming models changed the unit economics of home entertainment. A physical store had to pay rent, labour and inventory whether or not a customer walked in. A subscription service could spread content costs across a national subscriber base and ship from a few warehouses. As customers adopted the subscription habit, store traffic and late-fee revenue weakened together.",
+          "Blockbuster's lease obligations and store count made the adjustment slow. Closing stores reduces cost, but it also reduces the network that supports the brand and the remaining stores. The company tried promotional pricing and digital initiatives, but the fixed cost base was sized for a rental market that was already shrinking.",
+          "Blockbuster filed for Chapter 11 in September 2010. The brand survived in a smaller form after an acquisition, but the national store network did not. The failure was not a lack of awareness of Netflix; it was the difficulty of converting a store-based cost structure into a subscription business before the store economics ran out.",
+          "The balance sheet made the timing worse. Store leases are long-dated liabilities, and a company cannot close its way to a new model without losing the revenue that pays for the remaining stores. Blockbuster needed to keep the network alive long enough to build a subscription base, but every month of decline reduced the cash available to invest. The result was a race between two declining curves: store profit and transition spending."
+        ]
+      },
+      {
+        "heading": "Warning signs",
+        "paragraphs": [
+          "The clearest warning was a change in the customer's time budget. When a substitute removes a trip, the incumbent's convenience advantage disappears. A second warning was the growth of subscription revenue at the challenger while the incumbent's revenue remained transaction-based. A third was the lease book: long-dated fixed costs in a business with falling traffic.",
+          "The same pattern appears in retail more broadly. A store network is valuable when it is scarce and when customers must visit. It becomes a liability when the visit is optional and the lease is not. The question for an incumbent is not whether it can add an online channel, but whether it can migrate customers and costs at the same time."
+        ]
+      },
+      {
+        "heading": "Lessons",
+        "paragraphs": [
+          "A distribution network is a bet on how customers will shop. Blockbuster's stores were efficient for a world of physical media and local trips. When the trip disappeared, the network did not become less efficient at renting discs; it became less relevant to the customer. Efficiency in a shrinking channel is not a defence.",
+          "Subscription businesses reward a different set of assets: a national customer relationship, content logistics and a queue that can be managed centrally. Blockbuster had the brand and the content relationships, but its operating model was built around stores. The case shows why a new channel often needs a separate cost structure, not just a new website.",
+          "The final lesson is about speed. A declining store base can generate cash for a transition, but only if the transition does not depend on the same traffic that is disappearing. Blockbuster's attempts to build a digital business were constrained by the need to protect the stores. When the two models conflict, the older one usually wins the internal argument until the cash runs out."
+        ]
+      }
+    ],
+    "sources": [
+      { "label": "Wikipedia: Blockbuster LLC", "url": "https://en.wikipedia.org/wiki/Blockbuster_LLC" },
+      { "label": "SEC EDGAR: Blockbuster filings", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=blockbuster&type=10-K&dateb=&owner=include&count=40" }
+    ]
+  },
+  {
+    "slug": "sears-asset-sales",
+    "title": "Sears: selling the assets that paid for the losses",
+    "subject": "Sears Holdings",
+    "year": 2018,
+    "category": "retail",
+    "market": "US",
+    "sector": "Retail",
+    "dek": "Sears funded losses by selling real estate, brands and spin-offs. Each sale raised cash and removed a piece of the business that could still generate sales.",
+    "reading_minutes": 5,
+    "related_story": "sears-2018",
+    "sections": [
+      {
+        "heading": "Background",
+        "paragraphs": [
+          "Sears Roebuck was built on catalogue retail and later on department stores and brands such as Craftsman, Kenmore and DieHard. For much of the twentieth century, the catalogue and the store network gave Sears national reach and a reputation for dependable house brands. The company was a default destination for appliances, tools and household goods.",
+          "The merger of Sears and Kmart in 2005 created a combined retailer controlled by Eddie Lampert's ESL Investments. The new Sears Holdings had a large store base, valuable real estate and well-known brands, but also declining traffic and the challenge of competing with big-box specialists and online retail. The strategy that followed emphasised financial engineering as much as retail operations."
+        ]
+      },
+      {
+        "heading": "The rise",
+        "paragraphs": [
+          "Sears' historical advantage was scale and trust. It could source private-label goods, advertise nationally and use its stores as a service network for appliances and auto care. The brands were genuine assets: a Craftsman tool or a Kenmore appliance carried a promise that customers recognised.",
+          "The merger was meant to combine two retailers with complementary locations and cut costs. It did reduce overhead and generate cash from real estate, but it did not solve the underlying problem: customers were shifting spending away from department stores and towards specialists and online channels. Store traffic weakened, and the shopping experience became less consistent as investment was deferred.",
+          "Management responded with asset sales and spin-offs. Lands' End was separated, the Craftsman brand was sold, and real estate was monetised. These moves raised liquidity and helped meet obligations. They also reduced the company's ability to generate future sales, because the assets being sold were part of the customer proposition."
+        ]
+      },
+      {
+        "heading": "What broke",
+        "paragraphs": [
+          "A retailer funds operations from gross profit and supplier credit. When sales fall, both weaken. Sears' declining traffic made it harder to negotiate with vendors, and the company relied on loans and asset sales to bridge the gap. The fixed costs of stores and the need to keep shelves stocked did not fall as quickly as revenue.",
+          "The asset sales were rational in isolation. Selling a brand or a property at a good price can be the right decision for a company that needs cash. The problem is that repeated asset sales remove the productive base. A store that is sold and leased back still has to generate sales to pay rent. A brand that is sold no longer differentiates the shelf.",
+          "Sears Holdings filed for Chapter 11 in October 2018. A hedge fund controlled by its former chairman bought the remaining assets in bankruptcy, and the company continued in a much smaller form. The chain did not fail because it lacked valuable assets. It failed because the assets were used to fund losses rather than to rebuild the retail engine.",
+          "Real estate illustrates the trap. A property can be worth more than the retail cash flow it produces, especially in a good location. Selling and leasing it back converts that value into cash today and a rent obligation tomorrow. If the store still generates enough profit to cover the rent and contribute to overhead, the transaction can be sensible. If traffic is falling, the sale transfers the value to the buyer and leaves the retailer with the fixed cost."
+        ]
+      },
+      {
+        "heading": "Warning signs",
+        "paragraphs": [
+          "The first warning was the gap between cash generated by operations and cash needed to service debt and leases. Asset sales can close that gap for a while, but they are not repeatable at the same scale. A second warning was the decline in store investment: tired stores lose traffic, which reduces the value of the remaining real estate and brands.",
+          "A third warning was supplier confidence. Retail runs on trade credit, and vendors watch payment terms and inventory levels. When a retailer depends on vendor patience while selling assets, the balance sheet may look better than the business. The relevant question is whether the remaining company can earn a return on the assets it has left."
+        ]
+      },
+      {
+        "heading": "Lessons",
+        "paragraphs": [
+          "Asset sales are a source of cash, not a strategy. Sears had valuable real estate and brands, but selling them did not create a reason for customers to visit. A turnaround needs an operating plan that improves traffic and margin, funded by assets that are not essential to the customer proposition.",
+          "Financial engineering can also hide the speed of deterioration. Sale-leasebacks, spin-offs and brand sales generate proceeds that make the cash flow statement look manageable. They do not change the fact that the store base is too large for the traffic it serves. Investors should separate cash from asset sales from cash from operations.",
+          "The final lesson is about brand ownership. Sears' house brands were a real advantage because they were controlled and differentiated. Once Craftsman was sold, that advantage transferred to another company. A retailer that sells its differentiating assets is trading future pricing power for present liquidity, and the trade is hard to reverse."
+        ]
+      }
+    ],
+    "sources": [
+      { "label": "Wikipedia: Sears", "url": "https://en.wikipedia.org/wiki/Sears" },
+      { "label": "SEC EDGAR: Sears Holdings filings", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=sears+holdings&type=10-K&dateb=&owner=include&count=40" }
+    ]
+  },
+  {
+    "slug": "toys-r-us-leverage",
+    "title": "Toys \"R\" Us: a leveraged retailer with no room to invest",
+    "subject": "Toys \"R\" Us",
+    "year": 2017,
+    "category": "leverage",
+    "market": "US",
+    "sector": "Retail",
+    "dek": "The buyout gave the toy category leader a debt load sized for a stable business. Retail was not stable, and the interest bill crowded out the investment the stores needed.",
+    "reading_minutes": 5,
+    "related_story": "toys-r-us-2017",
+    "sections": [
+      {
+        "heading": "Background",
+        "paragraphs": [
+          "Toys \"R\" Us built a category-killer format: large stores with a deep assortment of toys, backed by a familiar brand and a national footprint. The company was the place parents went for birthdays and holidays, and toy makers wanted shelf space in its stores. For decades, that combination produced scale and bargaining power.",
+          "The toy business is seasonal and hit-driven. A large share of annual sales arrives in a short holiday window, and demand depends on which toys become popular. Retailers must carry inventory ahead of the season and manage markdowns if a toy misses. A strong brand and a broad assortment help, but they do not remove the working-capital and execution risk."
+        ]
+      },
+      {
+        "heading": "The rise",
+        "paragraphs": [
+          "Toys \"R\" Us expanded through stores and acquisitions, including the Kids \"R\" Us and Babies \"R\" Us concepts. The company became a global toy retailer and a destination for baby products. Its size gave it relationships with suppliers and a national marketing platform.",
+          "The competitive landscape changed in the 1990s and 2000s. Walmart and Target used toys as traffic drivers and priced aggressively. Online retail made it easier to compare prices and buy a specific toy without visiting a store. Specialty and discount channels took share, and the holiday season became a price war.",
+          "In 2005, the company was taken private in a leveraged buyout by Bain Capital, KKR and Vornado Realty Trust. The deal loaded Toys \"R\" Us with debt and turned a public retailer into a private one with a large interest obligation. The plan assumed the toy leader could generate enough cash to service the debt while investing in stores and e-commerce."
+        ]
+      },
+      {
+        "heading": "What broke",
+        "paragraphs": [
+          "The debt consumed cash that would otherwise have funded store refreshes, technology and e-commerce. Competitors with stronger online operations and lower costs could invest while Toys \"R\" Us was servicing leverage. The stores, many of them large and older, became less attractive relative to the alternatives.",
+          "The holiday season became a recurring test. The company needed a strong fourth quarter to support the year, and a weak season or a disruptive toy trend could leave inventory and margin pressure. Supplier confidence also mattered: vendors extend credit based on the retailer's ability to pay, and a leveraged retailer has less room for error.",
+          "Toys \"R\" Us filed for Chapter 11 in September 2017. The bankruptcy process was complicated by the need to keep stores stocked during the holiday season, and the company ultimately liquidated its U.S. stores. The brand and some international operations found new owners, but the large-store chain did not survive.",
+          "Vendor credit was the hidden constraint. Toy makers ship inventory ahead of the holiday season, and they decide how much credit to extend based on the retailer's balance sheet and payment history. A leveraged retailer that misses payments can lose access to the hottest toys at the worst moment. The bankruptcy filing triggered a scramble to reassure suppliers, but confidence is difficult to rebuild once a retailer is in court.",
+          "The store base also carried a strategic cost. Large toy stores need a wide assortment to justify the trip, and a wide assortment requires inventory and working capital. Online competitors could offer even wider selection without the real estate. Toys \"R\" Us was caught between the economics of a destination store and the convenience of e-commerce."
+        ]
+      },
+      {
+        "heading": "Warning signs",
+        "paragraphs": [
+          "The first warning was the ratio of debt to the cash the business could reliably generate. A seasonal retailer with fixed leases and inventory needs a cushion; a leveraged buyout leaves little room for a bad holiday. The second warning was underinvestment in e-commerce and stores relative to competitors.",
+          "A third warning was the structure of the industry. Toy makers were consolidating and gaining alternatives through discount and online channels. A retailer that depends on being the primary toy destination loses leverage when customers can buy the same toy elsewhere. The buyout thesis needed pricing power and traffic that the market was already eroding."
+        ]
+      },
+      {
+        "heading": "Lessons",
+        "paragraphs": [
+          "Leverage is a claim on future cash, and retail cash is seasonal and uncertain. The buyout did not create the competitive pressure, but it removed the flexibility to respond. Interest payments are fixed; store closures, remodels and e-commerce investment are discretionary. When the two compete, the debt usually wins.",
+          "A category killer can become a category showroom. If customers browse in the store and buy online, the large-format retailer carries the cost of assortment and real estate without capturing the sale. Toys \"R\" Us had the assortment and the brand, but it did not own the customer relationship in the way an online marketplace or a discount giant did.",
+          "The final lesson is about the assumptions inside a leveraged deal. A buyout model that assumes stable cash flow is really a bet that the industry will not change during the life of the debt. In retail, that is a strong assumption. The safer approach is to size debt against a stress case, not the base case."
+        ]
+      }
+    ],
+    "sources": [
+      { "label": "Wikipedia: Toys \"R\" Us", "url": "https://en.wikipedia.org/wiki/Toys_%22R%22_Us" },
+      { "label": "SEC EDGAR: Toys R Us filings", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=toys+r+us&type=10-K&dateb=&owner=include&count=40" }
+    ]
+  },
+  {
+    "slug": "wework-long-liability",
+    "title": "WeWork: a long liability dressed as a tech platform",
+    "subject": "WeWork",
+    "year": 2023,
+    "category": "founder",
+    "market": "US",
+    "sector": "Real Estate",
+    "dek": "WeWork signed long leases and sold short commitments. The gap between the two was a finance business, and it needed occupancy and pricing to stay strong through a downturn.",
+    "reading_minutes": 5,
+    "related_story": "wework-2023",
+    "sections": [
+      {
+        "heading": "Background",
+        "paragraphs": [
+          "WeWork rented office space to companies and individuals who wanted flexibility without signing a traditional lease. It took long-term leases on buildings, renovated them into shared workspaces and sold memberships that could be shorter than the lease. The proposition appealed to startups, freelancers and larger companies that wanted satellite teams.",
+          "The model had a real customer benefit: flexibility. It also had a structural risk. The company's cost per desk was fixed for the lease term, while its revenue per desk depended on occupancy and pricing. In a growing market, the spread could be attractive. In a downturn, the lease remained and the members could leave."
+        ]
+      },
+      {
+        "heading": "The rise",
+        "paragraphs": [
+          "WeWork expanded quickly, opening locations in major cities and building a brand that felt more like a technology company than a landlord. It raised large amounts of capital, much of it from SoftBank, and used that capital to sign more leases and enter new markets. The company also acquired adjacent businesses and launched ventures beyond office space.",
+          "The pitch was that WeWork was a platform, not a real-estate company. A platform can scale with software and community; a landlord scales with leases and capital. WeWork did have software and services, but its economics were dominated by rent. The valuation and the narrative ran ahead of the cash flow.",
+          "In 2019, WeWork filed to go public. The IPO process exposed the company's losses, its lease obligations and its governance arrangements, including transactions involving the founder. Investors pushed back, the offering was withdrawn, and the founder stepped down. SoftBank provided a rescue package that kept the company operating but did not change the underlying lease math."
+        ]
+      },
+      {
+        "heading": "What broke",
+        "paragraphs": [
+          "The pandemic cut demand for office space and made short-term memberships less predictable. Companies cancelled or reduced space, and WeWork had to renegotiate leases with landlords while managing its own obligations. The company restructured and eventually went public through a SPAC, but the cost structure remained heavy.",
+          "The core problem was the mismatch between asset and liability. A long lease is a commitment to pay rent for years; a membership is a commitment to pay for a month or a year. If occupancy falls, the company still owes the rent. If pricing falls, the spread compresses. The business needs a cushion of equity or a flexible lease structure to survive a shock.",
+          "WeWork filed for Chapter 11 in November 2023. The bankruptcy process allowed the company to reject or renegotiate leases, which is exactly the flexibility it did not have outside bankruptcy. The case is a reminder that a serviced-office business can look like software in a bull market and behave like a leveraged landlord in a downturn.",
+          "Lease accounting can obscure the risk without hiding it. A long lease is not always on the balance sheet as debt, but it is still a contractual claim on future cash. Analysts who compare the lease liability to revenue, equity and expected occupancy see a different company from the one presented as an asset-light platform. The relevant question is not whether the space is beautiful; it is whether the membership revenue covers the rent through a full cycle."
+        ]
+      },
+      {
+        "heading": "Warning signs",
+        "paragraphs": [
+          "The first warning was the lease liability relative to revenue and equity. A company that owes years of rent needs either a large equity buffer or a business that can fill space quickly. A second warning was the reliance on continued capital raising to fund growth. If the model needs external capital to reach scale, the scale has to arrive before the capital market closes.",
+          "A third warning was governance and related-party transactions. When a founder controls the narrative and the board is seen as deferential, the market may price the story rather than the cash flow. The IPO process was the moment when outside investors could ask for the underlying numbers, and the answer changed the valuation."
+        ]
+      },
+      {
+        "heading": "Lessons",
+        "paragraphs": [
+          "Label the business by its cash flows, not its pitch. WeWork had technology, but its largest cost was rent and its largest risk was occupancy. A long liability matched to a short asset is a finance business, and finance businesses need capital and risk management, not just community and design.",
+          "Growth funded by perpetual capital raising is fragile. The model works while investors are willing to fund losses, but the company still has to reach a sustainable spread. If the plan depends on the next round, the next round becomes a refinancing risk. The same discipline applies to any subscription business with heavy upfront costs.",
+          "The final lesson is about flexibility. WeWork sold flexibility to customers but did not have enough of it in its own leases. The bankruptcy process gave it the ability to renegotiate. A business that markets flexibility should build flexibility into its cost structure, or hold enough equity to absorb the periods when customers use it.",
+          "For investors, the practical test is to separate revenue quality from revenue growth. A membership that can be cancelled next month is not the same as a lease that runs for a decade, even if both are growing quickly. The mix of contract lengths on both sides of the balance sheet determines how much shock the business can absorb, and WeWork's mix was badly skewed."
+        ]
+      }
+    ],
+    "sources": [
+      { "label": "Wikipedia: WeWork", "url": "https://en.wikipedia.org/wiki/WeWork" },
+      { "label": "SEC EDGAR: WeWork filings", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=wework&type=10-K&dateb=&owner=include&count=40" }
+    ]
+  },
+  {
+    "slug": "enron-mark-to-market",
+    "title": "Enron: earnings that were really assumptions",
+    "subject": "Enron",
+    "year": 2001,
+    "category": "fraud",
+    "market": "US",
+    "sector": "Energy",
+    "dek": "Enron turned long-term contracts into current profit and moved debt into structures outside the balance sheet. When the assumptions were questioned, the earnings and the funding disappeared together.",
+    "reading_minutes": 5,
+    "related_story": "enron-2001",
+    "sections": [
+      {
+        "heading": "Background",
+        "paragraphs": [
+          "Enron began as a natural-gas pipeline company formed by the merger of Houston Natural Gas and InterNorth in 1985. Under Kenneth Lay, it moved from owning assets to trading energy and other commodities. The shift was strategic: trading and market-making promised higher returns on capital than pipelines and power plants.",
+          "Enron became one of the largest energy traders and expanded into broadband, water and other markets. It was widely admired for innovation and for pushing deregulation. The company's stock was a favourite of analysts and investors who saw it as a new kind of energy company, asset-light and intellectually driven."
+        ]
+      },
+      {
+        "heading": "The rise",
+        "paragraphs": [
+          "Enron's trading business relied on contracts that could run for years. The company used mark-to-market accounting, which recognises the estimated present value of a contract's future cash flows at inception. In principle, the approach gives investors timely information. In practice, it depends on assumptions about future prices, volumes and costs, and those assumptions are difficult for outsiders to verify.",
+          "Enron also used special-purpose entities to finance assets and manage risk. Some of these structures were disclosed in part; others were not. They allowed Enron to raise money and report returns while keeping debt and losses away from the consolidated balance sheet. The structures became more important as the company's reported returns depended on them.",
+          "As the business expanded, Enron's reported earnings grew faster than the cash it generated. The gap was explained by the nature of trading and by the company's investments. For a time, the story was compelling enough that critics were dismissed. The complexity of the contracts and the entities made it hard for investors to test the numbers."
+        ]
+      },
+      {
+        "heading": "What broke",
+        "paragraphs": [
+          "In 2001, questions about the related-party entities and the company's accounting became public. Enron restated several years of earnings, and the size of the adjustments undermined confidence in the reported results. Credit rating agencies downgraded the company, counterparties demanded collateral, and the trading business lost the confidence it needed to operate.",
+          "A trading business runs on credit and trust. If counterparties doubt the balance sheet, they stop trading or require more collateral, which drains liquidity. Enron's funding and its earnings were linked: the structures that supported reported profits also supported the debt. When the market lost confidence, both sides failed at once.",
+          "Enron filed for Chapter 11 in December 2001. Several former executives were later convicted of crimes, and the company's auditor collapsed. The scandal led to the Sarbanes-Oxley Act and a broad reassessment of off-balance-sheet financing and mark-to-market accounting.",
+          "The auditor's role is part of the story. An audit is supposed to test whether the financial statements reflect the economics of the business, including the entities that management uses to finance assets. When the structures are complex and the auditor also earns consulting fees, the independence of the review becomes a governance question. Enron's collapse showed that disclosure rules and auditor oversight are only as strong as the willingness to challenge management.",
+          "The employees were the most exposed. Many held Enron stock in retirement accounts and were told the company was in good shape while executives sold shares. A retirement plan concentrated in the employer's stock turns a job and an investment into the same bet. The Enron case changed how companies communicate with employees during a crisis and how plan sponsors think about concentration risk."
+        ]
+      },
+      {
+        "heading": "Warning signs",
+        "paragraphs": [
+          "The first warning was the gap between reported earnings and operating cash flow. A company can have a legitimate timing difference, but a persistent gap needs a clear explanation. The second warning was complexity: special-purpose entities, related-party transactions and contracts that outsiders could not value. Complexity is not proof of fraud, but it raises the cost of verification.",
+          "A third warning was the dependence on credit. Enron's trading model required counterparties to trust its balance sheet. A company that needs confidence to operate should be conservative in how it presents its finances, because a loss of confidence can become a liquidity event quickly."
+        ]
+      },
+      {
+        "heading": "Lessons",
+        "paragraphs": [
+          "Mark-to-market is only as good as the assumptions behind it. When a company recognises future profits today, investors need to know the key inputs and how sensitive the result is to changes. If the assumptions cannot be explained, the earnings are not comparable to cash earnings.",
+          "Off-balance-sheet financing is a disclosure issue before it is an accounting issue. Debt that is moved into a structure is still a claim on the business if the business guarantees it or depends on it. Investors should look for the economic substance, not just the legal form.",
+          "The final lesson is about culture and incentives. Enron rewarded deal-making and reported growth, and the pressure to keep the story going became part of the problem. Governance works when the board and auditors can challenge the numbers. When they cannot, the market is relying on a narrative that may not survive contact with cash.",
+          "That is why the quality of disclosure matters as much as the quantity. Enron disclosed a great deal, but the disclosures were difficult to connect to the economics of the business. Investors need information that can be tested against cash flow, not just pages of detail that obscure the assumptions. The case remains a warning for any company whose reported earnings depend on models outsiders cannot inspect."
+        ]
+      }
+    ],
+    "sources": [
+      { "label": "Wikipedia: Enron scandal", "url": "https://en.wikipedia.org/wiki/Enron_scandal" },
+      { "label": "SEC: Enron information page", "url": "https://www.sec.gov/spotlight/enron.htm" }
+    ]
+  }
+]

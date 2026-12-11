@@ -1,0 +1,387 @@
+[
+  {
+    "slug": "adam-neumann",
+    "name": "Adam Neumann",
+    "company": "WeWork",
+    "role": "Co-founder and former CEO",
+    "years": "2010–2019",
+    "market": "US",
+    "sector": "Real Estate",
+    "summary": "Neumann turned shared offices into a global growth story and raised capital at a scale that let WeWork sign leases faster than it filled desks. The 2019 IPO attempt exposed the gap between the story and the cash flow, and he left the company he founded.",
+    "related_story": "wework-2023",
+    "sections": [
+      {
+        "heading": "Background",
+        "paragraphs": [
+          "Adam Neumann grew up in Israel and spent part of his childhood on a kibbutz before moving to the United States. He served in the Israeli navy and later studied at Baruch College. Before WeWork, he worked on a baby-clothing venture and rented office space in New York, where he saw an opportunity in the way small companies wanted flexible desks.",
+          "In 2010, Neumann and Miguel McKelvey founded WeWork, initially renting a floor in New York and subletting desks. The idea was straightforward: take a long lease on a building, design it well and sell short memberships to people who did not want a traditional office lease."
+        ]
+      },
+      {
+        "heading": "The rise",
+        "paragraphs": [
+          "WeWork grew quickly because the product solved a real problem for startups and mobile teams. A company could move in without a long commitment, buy desks by the month and use shared meeting rooms and common areas. The design and community language made the space feel different from a conventional serviced office.",
+          "Neumann was effective at raising capital and at selling a vision. SoftBank became the largest investor and pushed for faster expansion. WeWork opened locations in major cities, acquired adjacent businesses and launched ventures such as a private school and a residential concept. The company's valuation rose with each round, and the narrative shifted from real estate to a technology platform for work.",
+          "The platform framing mattered because it implied software-like margins and scale. WeWork did build software and services, but most of its cost was rent and most of its revenue was memberships. The business needed occupancy and pricing to cover leases that were signed years in advance."
+        ]
+      },
+      {
+        "heading": "Key decisions",
+        "paragraphs": [
+          "The first decision was to grow with leased space rather than owned buildings. Leasing allowed speed and capital efficiency, but it also created a long liability for every location. The second was to accept large amounts of capital from a single strategic investor, which accelerated expansion but reduced the discipline that comes from a diversified shareholder base.",
+          "The third was governance. Neumann held supervoting shares and controlled the company's direction, and related-party transactions with the company became an issue during the IPO process. The fourth was the decision to pursue an IPO in 2019 while the company was still losing money and its lease obligations were enormous. The offering forced outsiders to examine the numbers, and the examination changed the story."
+        ]
+      },
+      {
+        "heading": "Downfall",
+        "paragraphs": [
+          "WeWork's IPO filing revealed losses, lease commitments and governance arrangements that investors did not accept. The offering was withdrawn, the valuation collapsed and Neumann stepped down as chief executive in 2019. SoftBank provided a rescue package that included a payout to Neumann, which became controversial and was later renegotiated.",
+          "Neumann left the board in 2020. WeWork eventually went public through a SPAC in 2021, but the company continued to report losses and struggled with occupancy. It filed for Chapter 11 in 2023 and renegotiated leases in bankruptcy. Neumann's later venture activities did not change the outcome for WeWork's original shareholders and employees."
+        ]
+      },
+      {
+        "heading": "Lessons",
+        "paragraphs": [
+          "A compelling story can raise capital, but it cannot change the maturity mismatch in the business. Neumann's vision of flexible work was real; the financing structure was not flexible. A founder who sells a new category should be clear about which parts are software and which parts are leases, because investors will eventually price the cash flow.",
+          "Governance matters most when growth is fastest. Supervoting control and related-party deals are not automatically wrong, but they raise the cost of trust precisely when the company needs outside capital. The IPO process is a stress test of that trust, and WeWork failed it.",
+          "The final lesson is about the difference between a founder's ambition and a company's capacity. WeWork expanded into many businesses before the core unit economics were proven. Focus is not a lack of imagination; it is a way to make the core business strong enough to survive a downturn."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "label": "Wikipedia: Adam Neumann",
+        "url": "https://en.wikipedia.org/wiki/Adam_Neumann"
+      },
+      {
+        "label": "Wikipedia: WeWork",
+        "url": "https://en.wikipedia.org/wiki/WeWork"
+      },
+      {
+        "label": "SEC EDGAR: WeWork filings",
+        "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=wework&type=10-K&dateb=&owner=include&count=40"
+      }
+    ]
+  },
+  {
+    "slug": "elizabeth-holmes",
+    "name": "Elizabeth Holmes",
+    "company": "Theranos",
+    "role": "Founder and former CEO",
+    "years": "2003–2018",
+    "market": "US",
+    "sector": "Healthcare",
+    "summary": "Holmes raised money for a blood-testing company that promised to replace large laboratory draws with a fingerstick. The technology did not perform as claimed, and she was convicted of fraud.",
+    "related_story": "theranos-2018",
+    "sections": [
+      {
+        "heading": "Background",
+        "paragraphs": [
+          "Elizabeth Holmes studied chemical engineering at Stanford and left before completing her degree. She founded Theranos in 2003 with the idea of running multiple blood tests from a tiny sample. The pitch addressed a real frustration: traditional blood testing often requires a venous draw and a laboratory workflow that can be slow and expensive.",
+          "Theranos operated in stealth for years and raised money from private investors. Holmes cultivated a board of prominent figures and a public image of a founder pursuing a breakthrough in diagnostics. The company's claims were ambitious: a small device, a tiny sample and a broad menu of tests."
+        ]
+      },
+      {
+        "heading": "The rise",
+        "paragraphs": [
+          "Theranos formed a retail partnership with Walgreens, which placed Theranos testing centres in stores. The partnership gave the company a consumer-facing channel and the credibility of a large pharmacy chain. Holmes became a sought-after speaker and a symbol of founder-led innovation in healthcare.",
+          "The company disclosed little about its technology, citing trade secrets. Investors and partners relied on the founder's assurances and on the credibility of the board. The combination of a compelling mission, a charismatic founder and a secretive technology made external verification difficult.",
+          "Theranos also entered agreements with other companies and explored military applications. Each new partnership increased the pressure to deliver on the claims, and the gap between the public story and the internal reality became harder to manage."
+        ]
+      },
+      {
+        "heading": "Key decisions",
+        "paragraphs": [
+          "The central decision was to scale the retail partnership before the technology had been validated for the full menu of tests. A second was to keep the technical details opaque, which limited the ability of partners and regulators to assess the claims. A third was to rely on traditional laboratory instruments for some tests while presenting the company as a proprietary platform.",
+          "Holmes and Theranos also chose to challenge critics and journalists rather than invite independent validation. When the Wall Street Journal published reporting that questioned the technology, the company denied the claims and pressured sources. The response raised the stakes and made the eventual reckoning more severe."
+        ]
+      },
+      {
+        "heading": "Downfall",
+        "paragraphs": [
+          "Regulators inspected Theranos laboratories and found deficiencies. The company voided thousands of test results and faced sanctions. The SEC charged Theranos and Holmes with fraud in 2018, alleging that the company had exaggerated its technology and financial prospects. Holmes settled the SEC case and later faced criminal charges.",
+          "A federal jury convicted Holmes of fraud and conspiracy in 2022, and she was later sentenced to prison. Theranos dissolved, and the case became a reference point for founder hype, board oversight and the limits of secrecy in regulated industries. The patients who received unreliable results were the most direct victims."
+        ]
+      },
+      {
+        "heading": "Lessons",
+        "paragraphs": [
+          "In healthcare, the evidence has to come before the scale. A technology that affects diagnosis cannot be validated by a board list or a partnership announcement. The relevant questions are boring and specific: which tests, which samples, which accuracy, which regulatory clearance? If the company will not answer them, the partnership is not validation.",
+          "Secrecy is not a substitute for evidence. Trade secrets are legitimate, but a claim that changes medical decisions requires independent review. The press and regulators eventually asked the questions that investors had deferred, and the answers were not there.",
+          "The final lesson is about founder authority. Holmes controlled the narrative and the board was not equipped to challenge the technical claims. Good governance in a deep-tech company requires directors who can ask for data and a process for escalating concerns. Charisma is useful for recruiting, but it is not a control system."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "label": "Wikipedia: Elizabeth Holmes",
+        "url": "https://en.wikipedia.org/wiki/Elizabeth_Holmes"
+      },
+      {
+        "label": "SEC press release: Theranos charges",
+        "url": "https://www.sec.gov/news/press-release/2018-41"
+      },
+      {
+        "label": "Wikipedia: Theranos",
+        "url": "https://en.wikipedia.org/wiki/Theranos"
+      }
+    ]
+  },
+  {
+    "slug": "bernard-ebbers",
+    "name": "Bernard Ebbers",
+    "company": "WorldCom",
+    "role": "Co-founder and former CEO",
+    "years": "1983–2002",
+    "market": "US",
+    "sector": "Communication Services",
+    "summary": "Ebbers built WorldCom through acquisitions and became a symbol of the telecom boom. The company collapsed in an accounting fraud, and he was convicted of securities fraud and conspiracy.",
+    "related_story": "worldcom-2002",
+    "sections": [
+      {
+        "heading": "Background",
+        "paragraphs": [
+          "Bernard Ebbers was born in Canada and worked as a teacher and basketball coach before entering the telecom business. He co-founded Long Distance Discount Services, which became WorldCom, and built the company through a series of acquisitions. His style was operational and acquisitive: buy smaller carriers, cut costs and integrate them into a larger network.",
+          "WorldCom grew from a regional reseller into a major long-distance and data carrier. The telecom market was deregulating and booming, and scale mattered. Ebbers used stock and debt to buy companies, and the market rewarded the growth with a high valuation."
+        ]
+      },
+      {
+        "heading": "The rise",
+        "paragraphs": [
+          "The acquisition strategy culminated in the takeover of MCI, which transformed WorldCom into a global carrier. Ebbers became one of the most prominent chief executives of the telecom era. The company's stock was a favourite of investors who wanted exposure to the growth of data and long distance.",
+          "WorldCom's integration challenge was enormous. Acquiring networks, systems and customers creates duplication and cost, and the company had to deliver synergies to justify the prices it paid. As long-distance prices fell and competition increased, the pressure to show growth intensified.",
+          "Ebbers also took on personal financial obligations, including loans backed by WorldCom stock. That created an incentive to keep the share price high, which became relevant when the company's accounting came under scrutiny."
+        ]
+      },
+      {
+        "heading": "Key decisions",
+        "paragraphs": [
+          "The first decision was to grow primarily by acquisition rather than organically. That strategy can work, but it requires disciplined integration and a clear view of the true cost of the assets being bought. The second was to use stock as acquisition currency, which tied the company's ability to expand to its valuation.",
+          "The third was the accounting treatment of line costs. WorldCom capitalised some costs that should have been expensed, which shifted expenses from the income statement to the balance sheet and overstated profits. The decision was not a one-time error; it became a pattern that management used to meet expectations.",
+          "The fourth was the response to questions. When internal auditors and outsiders raised concerns, the company initially defended its numbers. The delay allowed the problems to grow and made the eventual restatement more damaging."
+        ]
+      },
+      {
+        "heading": "Downfall",
+        "paragraphs": [
+          "In 2002, WorldCom disclosed that it had overstated earnings by capitalising line costs. The restatement was one of the largest in U.S. history at the time. The company filed for Chapter 11 in July 2002, and its stock became effectively worthless.",
+          "Ebbers was charged with securities fraud and conspiracy. He was convicted in 2005 and sentenced to prison. He resigned from WorldCom before the bankruptcy and spent his later years in legal proceedings. The case, along with Enron, led to the Sarbanes-Oxley Act and tougher accounting oversight."
+        ]
+      },
+      {
+        "heading": "Lessons",
+        "paragraphs": [
+          "Acquisition-led growth needs a clear account of what is being bought. When a company grows by buying revenue, it is easy to lose sight of organic performance and cash generation. Investors should ask how much of the growth is acquired, how much is organic and how the integration costs are treated.",
+          "Accounting choices are a signal of management's priorities. Capitalising operating costs is not a neutral decision; it changes the timing of expenses and flatters current profits. A company that is aggressive with costs while missing cash flow targets deserves scrutiny.",
+          "The final lesson is about personal incentives. Ebbers' loans were backed by company stock, which aligned his interests with the share price in a way that could conflict with accurate reporting. Governance should identify those conflicts and limit them before they become a problem."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "label": "Wikipedia: Bernard Ebbers",
+        "url": "https://en.wikipedia.org/wiki/Bernard_Ebbers"
+      },
+      {
+        "label": "Wikipedia: WorldCom scandal",
+        "url": "https://en.wikipedia.org/wiki/WorldCom_scandal"
+      },
+      {
+        "label": "SEC: WorldCom litigation",
+        "url": "https://www.sec.gov/divisions/enforce/actions/worldcom.htm"
+      }
+    ]
+  },
+  {
+    "slug": "kenneth-lay",
+    "name": "Kenneth Lay",
+    "company": "Enron",
+    "role": "Founder and former Chairman",
+    "years": "1985–2001",
+    "market": "US",
+    "sector": "Energy",
+    "summary": "Lay built Enron from a pipeline company into a trading powerhouse. The culture of reported growth and the use of complex financing structures ended in bankruptcy and criminal convictions.",
+    "related_story": "enron-2001",
+    "sections": [
+      {
+        "heading": "Background",
+        "paragraphs": [
+          "Kenneth Lay trained as an economist and worked in the energy industry before becoming chief executive of Houston Natural Gas. In 1985, Houston Natural Gas merged with InterNorth to form Enron, and Lay became chairman and chief executive. The company owned pipelines and gas assets, a regulated business with predictable cash flow.",
+          "Lay was a prominent advocate for energy deregulation. He argued that natural gas and electricity should be traded in open markets, and Enron positioned itself to profit from that transition. The company moved from owning assets to trading contracts, a shift that promised higher returns and less capital intensity."
+        ]
+      },
+      {
+        "heading": "The rise",
+        "paragraphs": [
+          "Enron became a major energy trader and expanded into other commodities. Jeffrey Skilling, a former consultant, built the trading operation and became a central figure in the company. Enron's reported earnings grew, and its stock became a market favourite. The company was celebrated for innovation and for attracting talented people.",
+          "Lay's role was both strategic and political. He cultivated relationships in Washington and promoted deregulation, which expanded the markets Enron could trade. Inside the company, he delegated much of the operating detail to Skilling and other executives while setting the tone for growth and risk-taking.",
+          "The trading model required mark-to-market accounting and complex contracts. Enron also used special-purpose entities to finance investments and manage risk. These structures were not inherently fraudulent, but they increased the complexity of the financial statements and the dependence on assumptions."
+        ]
+      },
+      {
+        "heading": "Key decisions",
+        "paragraphs": [
+          "The first decision was to transform a pipeline company into a trading company. That created a business that depended on credit, market confidence and sophisticated risk management. The second was to expand into new markets, including broadband and water, where Enron did not have the same experience or infrastructure.",
+          "The third was to tolerate a culture that rewarded deal-making and reported earnings. When employees raised concerns about accounting or valuation, the response was often to defend the numbers. The fourth was Lay's decision to return as chief executive after Skilling resigned, at a moment when the company was already under pressure.",
+          "Lay also sold shares and reassured employees and investors while the company's condition deteriorated. Those actions became part of the criminal case against him and contributed to the loss of trust."
+        ]
+      },
+      {
+        "heading": "Downfall",
+        "paragraphs": [
+          "Enron restated earnings in 2001 and filed for Chapter 11 in December of that year. Thousands of employees lost their jobs and retirement savings, and shareholders lost most of their investment. The bankruptcy triggered investigations by Congress, the SEC and the Justice Department.",
+          "Lay was charged with conspiracy and fraud. He was convicted in 2006, but died before sentencing. Skilling was also convicted and served prison time. The case led to Sarbanes-Oxley and a broad reassessment of mark-to-market accounting, special-purpose entities and auditor independence."
+        ]
+      },
+      {
+        "heading": "Lessons",
+        "paragraphs": [
+          "A trading business is a confidence business. Enron's earnings depended on assumptions and on counterparties' willingness to trade. When confidence broke, the funding and the earnings broke together. Management should treat liquidity and reputation as core operating risks, not as investor-relations issues.",
+          "Complexity can be legitimate, but it shifts the burden of proof. Special-purpose entities and long-dated contracts are hard for outsiders to value. A board that cannot explain the company's key assumptions is not in a position to oversee the risk. Lay's board approved structures it did not fully understand.",
+          "The final lesson is about culture. Enron rewarded aggressive deal-making and punished skepticism. That culture made it difficult for internal concerns to reach the board. A healthy governance system needs a way for bad news to travel upward before it becomes a crisis."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "label": "Wikipedia: Kenneth Lay",
+        "url": "https://en.wikipedia.org/wiki/Kenneth_Lay"
+      },
+      {
+        "label": "Wikipedia: Enron scandal",
+        "url": "https://en.wikipedia.org/wiki/Enron_scandal"
+      },
+      {
+        "label": "SEC: Enron information page",
+        "url": "https://www.sec.gov/spotlight/enron.htm"
+      }
+    ]
+  },
+  {
+    "slug": "al-dunlap",
+    "name": "Al Dunlap",
+    "company": "Sunbeam",
+    "role": "Former Chairman and CEO",
+    "years": "1996–1998",
+    "market": "US",
+    "sector": "Consumer Cyclical",
+    "summary": "Dunlap built a reputation as a cost-cutting turnaround specialist. At Sunbeam, the cost cuts and revenue practices produced a short-lived turnaround and an accounting scandal.",
+    "related_story": null,
+    "sections": [
+      {
+        "heading": "Background",
+        "paragraphs": [
+          "Albert Dunlap became known as \"Chainsaw Al\" for aggressive restructuring and layoffs. He led turnaround efforts at several companies and wrote a book about his approach. His public argument was that underperforming companies needed decisive cost cuts, not consensus or patience.",
+          "In 1996, Dunlap became chief executive of Sunbeam, a consumer-products company with well-known brands but weak profitability. The board wanted a turnaround, and Dunlap promised rapid improvement. He cut costs, closed facilities and reduced headcount, and the company's reported results improved."
+        ]
+      },
+      {
+        "heading": "The rise",
+        "paragraphs": [
+          "Dunlap's reputation and the initial results made Sunbeam a market favourite. The company's stock rose, and Dunlap was portrayed as a leader who could fix a bloated business. He also pursued acquisitions, expanding Sunbeam's product lines and increasing the pressure to deliver growth.",
+          "The cost cuts were real, but they were partly a one-time improvement. Once the excess capacity and overhead were removed, further savings became harder. The company needed revenue growth and better pricing to sustain the improvement, and that is where the problems began."
+        ]
+      },
+      {
+        "heading": "Key decisions",
+        "paragraphs": [
+          "The first decision was to combine aggressive cost cutting with a promise of rapid revenue growth. The two are not impossible together, but they require investment in products, brands and distribution. Sunbeam cut costs while also trying to grow, which left little margin for error.",
+          "The second was the treatment of revenue and inventory. Sunbeam used practices such as pulling forward sales and encouraging retailers to take inventory ahead of demand, which flattered current revenue and created future returns. The accounting for these practices became the focus of investigations.",
+          "The third was the acquisition strategy. Buying new businesses added revenue but also complexity and integration risk at a time when the core turnaround was not complete. The combination of cost cuts, acquisitions and aggressive revenue recognition made the reported results difficult to interpret."
+        ]
+      },
+      {
+        "heading": "Downfall",
+        "paragraphs": [
+          "In 1998, Sunbeam restated its results and Dunlap was dismissed. The restatement revealed that the company's performance had been weaker than reported, and the board concluded that the turnaround had not delivered sustainable growth. The SEC later charged Sunbeam and Dunlap with fraud.",
+          "Dunlap settled the SEC case without admitting or denying the allegations and accepted a ban from serving as an officer or director of a public company for a period. Sunbeam filed for bankruptcy in 2001. Dunlap's reputation as a turnaround specialist never recovered."
+        ]
+      },
+      {
+        "heading": "Lessons",
+        "paragraphs": [
+          "Cost cutting is a one-time lever. It can improve profitability quickly, but it does not create a durable advantage unless the company also improves its products, pricing or customer relationships. A turnaround that relies on cuts alone eventually runs out of costs to remove.",
+          "Revenue can be manufactured for a quarter. Pulling forward sales or pushing inventory into the channel makes current results look better and future results worse. Investors should watch receivables, inventory and returns for signs that growth is being borrowed from the future.",
+          "The final lesson is about the cult of the turnaround artist. A board that hires a celebrity cost-cutter may get the cuts it asked for, but it also needs a plan for what happens after the cuts. Governance should test the sustainability of the improvement, not just the speed of the announcement."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "label": "Wikipedia: Albert J. Dunlap",
+        "url": "https://en.wikipedia.org/wiki/Albert_J._Dunlap"
+      },
+      {
+        "label": "Wikipedia: Sunbeam Products",
+        "url": "https://en.wikipedia.org/wiki/Sunbeam_Products"
+      },
+      {
+        "label": "SEC: litigation releases",
+        "url": "https://www.sec.gov/litigation/litreleases.shtml"
+      }
+    ]
+  },
+  {
+    "slug": "dennis-kozlowski",
+    "name": "Dennis Kozlowski",
+    "company": "Tyco International",
+    "role": "Former Chairman and CEO",
+    "years": "1992–2002",
+    "market": "US",
+    "sector": "Industrials",
+    "summary": "Kozlowski built Tyco into a diversified industrial giant through acquisitions. His tenure ended in a criminal trial over improper compensation and company funds.",
+    "related_story": null,
+    "sections": [
+      {
+        "heading": "Background",
+        "paragraphs": [
+          "Dennis Kozlowski joined Tyco as a financial executive and rose to chief executive in the early 1990s. Tyco was an industrial company with businesses in fire protection, electronics, healthcare and other areas. Kozlowski's strategy was to grow through acquisitions and to run a decentralised operating model.",
+          "Tyco became a serial acquirer, buying companies across industries and integrating them into a larger group. The strategy worked for a time: revenue and earnings grew, and the stock was a favourite of investors who liked the roll-up model. Kozlowski became one of the highest-paid executives in the United States."
+        ]
+      },
+      {
+        "heading": "The rise",
+        "paragraphs": [
+          "Tyco's acquisitions were often small and numerous, which made the company dependent on a steady flow of deals and on accounting that could compare acquired businesses. Kozlowski was skilled at capital allocation and at presenting the company as a disciplined operator. The share price rewarded the growth.",
+          "The company's decentralised structure gave managers autonomy but also made it harder for the board to see the details. Tyco's size and complexity increased the importance of corporate oversight. The board and the compensation committee approved large pay packages and loans that later became controversial."
+        ]
+      },
+      {
+        "heading": "Key decisions",
+        "paragraphs": [
+          "The first decision was to grow through acquisitions rather than focus on a single industry. That created a conglomerate with many moving parts and a reliance on deal flow. The second was the use of generous executive compensation, including loans and relocation arrangements, which were not fully disclosed to shareholders.",
+          "The third was the tone at the top. Kozlowski's lifestyle and public profile became a distraction, and the company's internal controls were not strong enough to catch the use of company funds for personal expenses. The board's oversight of related-party transactions and executive benefits was insufficient."
+        ]
+      },
+      {
+        "heading": "Downfall",
+        "paragraphs": [
+          "In 2002, Kozlowski was indicted on charges of grand larceny, securities fraud and other offenses related to the use of company funds. He resigned, and Tyco restated some results and replaced its leadership. The trial became a public spectacle, and Kozlowski was convicted in 2005.",
+          "He was sentenced to prison and later released. Tyco survived as a smaller company after spinning off its healthcare and electronics businesses. The case became a reference point for executive compensation, board independence and the importance of controls over related-party transactions."
+        ]
+      },
+      {
+        "heading": "Lessons",
+        "paragraphs": [
+          "Compensation is a governance issue, not just a retention tool. Loans, relocation payments and perks can create conflicts and reputational risk. Shareholders need clear disclosure and a board that can say no, even to a successful chief executive.",
+          "A conglomerate needs controls that match its complexity. Decentralisation can be efficient, but it also creates opportunities for spending and accounting that the centre does not see. The board should have independent access to information about related-party transactions and executive expenses.",
+          "The final lesson is about the limits of financial success. Kozlowski delivered growth for years, but the methods that built Tyco also created the conditions for his downfall. A track record does not replace governance, and a board that defers to a charismatic CEO is not doing its job."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "label": "Wikipedia: Dennis Kozlowski",
+        "url": "https://en.wikipedia.org/wiki/Dennis_Kozlowski"
+      },
+      {
+        "label": "Wikipedia: Tyco International",
+        "url": "https://en.wikipedia.org/wiki/Tyco_International"
+      },
+      {
+        "label": "SEC EDGAR: Tyco filings",
+        "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=tyco&type=10-K&dateb=&owner=include&count=40"
+      }
+    ]
+  }
+]

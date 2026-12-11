@@ -47,6 +47,12 @@ class Settings(BaseSettings):
     watcher_lookback_days: int = 30
     chromium_bin: str = ""
 
+    # Weekly screen job (Render Cron calls POST /api/jobs/weekly-screen)
+    cron_token: str = ""
+    # Anonymous feed identity for visitors without a magic-link session.
+    anon_cookie_name: str = "comlb_anon"
+    feed_exploration_ratio: float = 0.18
+
     class Config:
         env_file = str(_ENV_FILE)
 

@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.database import init_db
-from app.routers import auth, company, filings, screen, unsubscribe, watchlist
+from app.routers import articles, auth, company, feed, filings, founders, jobs, screen, screener, stories, unsubscribe, watchlist
 from app.scheduler import start_scheduler
 from app.services.sec_client import get_ticker_mapping
 import os
@@ -41,6 +41,12 @@ app.include_router(auth.router)
 app.include_router(watchlist.router)
 app.include_router(unsubscribe.router)
 app.include_router(screen.router)
+app.include_router(screener.router)
+app.include_router(stories.router)
+app.include_router(articles.router)
+app.include_router(founders.router)
+app.include_router(feed.router)
+app.include_router(jobs.router)
 
 
 @app.get("/api/health")

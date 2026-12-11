@@ -1,0 +1,276 @@
+[
+  {
+    "slug": "kodak-2012",
+    "subject": "Kodak",
+    "year": 2012,
+    "category": "disruption",
+    "market": "US",
+    "sector": "Technology",
+    "summary": "Kodak earned most of its cash from film, chemicals and photofinishing, while digital cameras and then phones moved picture-taking and sharing away from film and prints. The company invested in digital cameras, inkjet printers and commercial imaging, but those businesses never replaced the film profit pool. Kodak filed for Chapter 11 in January 2012.",
+    "lesson": "A company funded by a shrinking profit pool has to replace the pool, not just the product.",
+    "pdf": "/business-failure/kodak.pdf",
+    "sources": [
+      { "label": "Wikipedia: Eastman Kodak", "url": "https://en.wikipedia.org/wiki/Eastman_Kodak" },
+      { "label": "SEC EDGAR: Kodak filings", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000031235&type=10-K&dateb=&owner=include&count=40" }
+    ]
+  },
+  {
+    "slug": "radioshack-2015",
+    "subject": "RadioShack",
+    "year": 2015,
+    "category": "retail",
+    "market": "US",
+    "sector": "Retail",
+    "summary": "RadioShack sold handsets, parts and accessories through a large chain of small stores, leaning on carrier commissions and walk-in traffic. Carriers pushed activations into their own stores and online, while RadioShack's lease book stayed fixed. The chain filed for Chapter 11 in February 2015 and again in 2017.",
+    "lesson": "Store economics break when the reason to visit disappears faster than the lease book.",
+    "pdf": "/business-failure/radioshack.pdf",
+    "sources": [
+      { "label": "Wikipedia: RadioShack", "url": "https://en.wikipedia.org/wiki/RadioShack" },
+      { "label": "SEC EDGAR: RadioShack filings", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000096289&type=10-K&dateb=&owner=include&count=40" }
+    ]
+  },
+  {
+    "slug": "blockbuster-2010",
+    "subject": "Blockbuster",
+    "year": 2010,
+    "category": "disruption",
+    "market": "US",
+    "sector": "Consumer Cyclical",
+    "summary": "Blockbuster built a national store network around renting physical discs, with late fees as part of the model. Netflix's mail-order DVDs removed the trip to the store, and streaming later removed the disc. Blockbuster filed for Chapter 11 in September 2010.",
+    "lesson": "Convenience moves first; the incumbent's store network becomes the cost that cannot follow.",
+    "sources": [
+      { "label": "Wikipedia: Blockbuster LLC", "url": "https://en.wikipedia.org/wiki/Blockbuster_LLC" },
+      { "label": "SEC EDGAR: Blockbuster filings", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=blockbuster&type=10-K&dateb=&owner=include&count=40" }
+    ]
+  },
+  {
+    "slug": "enron-2001",
+    "subject": "Enron",
+    "year": 2001,
+    "category": "fraud",
+    "market": "US",
+    "sector": "Energy",
+    "summary": "Enron reported trading profits using mark-to-market accounting and moved debt and losses into off-balance-sheet entities. When the structures became public, the reported earnings and credit standing collapsed. Enron filed for Chapter 11 in December 2001, and several former executives were later convicted.",
+    "lesson": "Accounting that hides the financing eventually prices the financing for you.",
+    "sources": [
+      { "label": "Wikipedia: Enron scandal", "url": "https://en.wikipedia.org/wiki/Enron_scandal" },
+      { "label": "SEC: Enron information page", "url": "https://www.sec.gov/spotlight/enron.htm" }
+    ]
+  },
+  {
+    "slug": "lehman-brothers-2008",
+    "subject": "Lehman Brothers",
+    "year": 2008,
+    "category": "leverage",
+    "market": "US",
+    "sector": "Financials",
+    "summary": "Lehman held long-dated mortgage and real-estate assets funded with short-term borrowing, so confidence was part of its liquidity. As mortgage losses rose and counterparties pulled funding, the firm could not roll its liabilities. Lehman filed for Chapter 11 in September 2008.",
+    "lesson": "Maturity mismatch turns a solvency question into a same-day funding question.",
+    "sources": [
+      { "label": "Wikipedia: Lehman Brothers", "url": "https://en.wikipedia.org/wiki/Lehman_Brothers" },
+      { "label": "Financial Crisis Inquiry Commission report", "url": "https://www.govinfo.gov/content/pkg/GPO-FCIC/pdf/GPO-FCIC.pdf" }
+    ]
+  },
+  {
+    "slug": "theranos-2018",
+    "subject": "Theranos",
+    "year": 2018,
+    "category": "founder",
+    "market": "US",
+    "sector": "Healthcare",
+    "summary": "Theranos claimed its fingerstick devices could run a wide menu of blood tests from tiny samples, and raised money on that claim. Reporting and regulators found the devices were used for only a small set of tests and that results were unreliable. The SEC charged the company and its founder with fraud in 2018, and the founder was later convicted.",
+    "lesson": "A founder story cannot substitute for a working measurement.",
+    "sources": [
+      { "label": "Wikipedia: Theranos", "url": "https://en.wikipedia.org/wiki/Theranos" },
+      { "label": "SEC press release: Theranos charges", "url": "https://www.sec.gov/news/press-release/2018-41" }
+    ]
+  },
+  {
+    "slug": "wirecard-2020",
+    "subject": "Wirecard",
+    "year": 2020,
+    "category": "fraud",
+    "summary": "Wirecard reported large payments revenue from Asian acquiring partners, while auditors could not confirm the cash and balances behind it. The missing balances forced the company to admit that the reported assets likely did not exist. Wirecard filed for insolvency in June 2020 and its former chief executive was arrested.",
+    "lesson": "Cash you cannot verify is not an asset; it is an assumption.",
+    "sources": [
+      { "label": "Wikipedia: Wirecard scandal", "url": "https://en.wikipedia.org/wiki/Wirecard_scandal" },
+      { "label": "Wikipedia: Wirecard", "url": "https://en.wikipedia.org/wiki/Wirecard" }
+    ]
+  },
+  {
+    "slug": "sears-2018",
+    "subject": "Sears",
+    "year": 2018,
+    "category": "retail",
+    "market": "US",
+    "sector": "Retail",
+    "summary": "Sears kept a large store base and relied on asset sales, supplier credit and repeated borrowing to fund losses as customers moved online. Store closures and spin-offs raised cash but also removed the sales base that supported the remaining stores. Sears Holdings filed for Chapter 11 in October 2018.",
+    "lesson": "Selling assets to fund losses works only until the assets that generate the sales are gone.",
+    "sources": [
+      { "label": "Wikipedia: Sears", "url": "https://en.wikipedia.org/wiki/Sears" },
+      { "label": "SEC EDGAR: Sears Holdings filings", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=sears+holdings&type=10-K&dateb=&owner=include&count=40" }
+    ]
+  },
+  {
+    "slug": "toys-r-us-2017",
+    "subject": "Toys \"R\" Us",
+    "year": 2017,
+    "category": "leverage",
+    "market": "US",
+    "sector": "Retail",
+    "summary": "Toys \"R\" Us was taken private in a leveraged buyout that loaded the toy retailer with debt. The interest burden left little room to invest in stores and e-commerce while online and discount competitors took share. The company filed for Chapter 11 in September 2017 and later liquidated its U.S. stores.",
+    "lesson": "A leveraged buyout of a low-margin retailer budgets for stability that retail rarely provides.",
+    "sources": [
+      { "label": "Wikipedia: Toys \"R\" Us", "url": "https://en.wikipedia.org/wiki/Toys_%22R%22_Us" },
+      { "label": "SEC EDGAR: Toys R Us filings", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=toys+r+us&type=10-K&dateb=&owner=include&count=40" }
+    ]
+  },
+  {
+    "slug": "wework-2023",
+    "subject": "WeWork",
+    "year": 2023,
+    "category": "founder",
+    "market": "US",
+    "sector": "Real Estate",
+    "summary": "WeWork signed long-term leases and rented desks and offices on short commitments, so occupancy and pricing had to stay strong to cover rent. Its 2019 IPO was withdrawn after investors questioned losses and governance, and the pandemic weakened occupancy further. WeWork filed for Chapter 11 in November 2023.",
+    "lesson": "A long liability matched to a short asset is a bet on permanently benign markets.",
+    "sources": [
+      { "label": "Wikipedia: WeWork", "url": "https://en.wikipedia.org/wiki/WeWork" },
+      { "label": "SEC EDGAR: WeWork filings", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=wework&type=10-K&dateb=&owner=include&count=40" }
+    ]
+  },
+  {
+    "slug": "nokia-2013",
+    "subject": "Nokia",
+    "year": 2013,
+    "category": "disruption",
+    "summary": "Nokia led the handset market with hardware and its Symbian software, but touchscreen phones with large app ecosystems reset what customers expected. Nokia's own software transition arrived late and its market share fell quickly. In 2013 it agreed to sell its devices and services business to Microsoft.",
+    "lesson": "When the platform moves, a hardware lead is a temporary advantage.",
+    "sources": [
+      { "label": "Wikipedia: Nokia", "url": "https://en.wikipedia.org/wiki/Nokia" },
+      { "label": "Microsoft: acquisition announcement", "url": "https://news.microsoft.com/2013/09/02/microsoft-to-acquire-nokias-devices-services-business-license-nokias-patents-and-mapping-services/" }
+    ]
+  },
+  {
+    "slug": "blackberry-2013",
+    "subject": "BlackBerry",
+    "year": 2013,
+    "category": "disruption",
+    "summary": "BlackBerry's keyboards, secure email and carrier relationships made it the default business phone for years. Touchscreen rivals with app stores took the consumer and bring-your-own-device market, and BlackBerry's own touchscreen transition did not stop the share loss. In 2013 it took a Fairfax-led rescue investment and replaced its chief executive.",
+    "lesson": "Security and IT approval do not protect a platform once users choose the app ecosystem.",
+    "sources": [
+      { "label": "Wikipedia: BlackBerry Limited", "url": "https://en.wikipedia.org/wiki/BlackBerry_Limited" },
+      { "label": "SEC EDGAR: BlackBerry filings", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=blackberry&type=40-F&dateb=&owner=include&count=40" }
+    ]
+  },
+  {
+    "slug": "general-motors-2009",
+    "subject": "General Motors",
+    "year": 2009,
+    "category": "leverage",
+    "market": "US",
+    "sector": "Consumer Cyclical",
+    "summary": "General Motors carried large pension and retiree-health obligations and a heavy debt load into a sharp fall in vehicle sales. Fixed costs stayed high while revenue fell, and the company could not fund the gap. GM filed for Chapter 11 in June 2009 and reorganised with government support.",
+    "lesson": "Legacy fixed claims turn a cyclical sales drop into a solvency event.",
+    "sources": [
+      { "label": "Wikipedia: General Motors Chapter 11 reorganization", "url": "https://en.wikipedia.org/wiki/General_Motors_Chapter_11_reorganization" },
+      { "label": "U.S. Treasury: TARP programs", "url": "https://home.treasury.gov/data/troubled-assets-relief-program" }
+    ]
+  },
+  {
+    "slug": "mf-global-2011",
+    "subject": "MF Global",
+    "year": 2011,
+    "category": "leverage",
+    "market": "US",
+    "sector": "Financials",
+    "summary": "MF Global took large proprietary positions in European sovereign debt, funded with short-term borrowing and repo. When counterparties and regulators pressed on the exposure, funding disappeared and a shortfall in customer-segregated funds was discovered. The firm filed for bankruptcy in October 2011.",
+    "lesson": "A leveraged trade is a liquidity decision before it is an investment decision.",
+    "sources": [
+      { "label": "Wikipedia: MF Global", "url": "https://en.wikipedia.org/wiki/MF_Global" },
+      { "label": "SEC EDGAR: MF Global filings", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=mf+global&type=10-K&dateb=&owner=include&count=40" }
+    ]
+  },
+  {
+    "slug": "luckin-coffee-2020",
+    "subject": "Luckin Coffee",
+    "year": 2020,
+    "category": "fraud",
+    "market": "CN",
+    "sector": "Consumer Cyclical",
+    "summary": "Luckin reported rapid store-level sales growth that a short-seller report and an internal investigation showed had been fabricated in part. The company restated results, was delisted from Nasdaq and settled SEC fraud charges. The episode showed how quickly a growth story can turn once the underlying transactions are tested.",
+    "lesson": "Unit economics built on fabricated transactions are a countdown, not a moat.",
+    "sources": [
+      { "label": "Wikipedia: Luckin Coffee", "url": "https://en.wikipedia.org/wiki/Luckin_Coffee" },
+      { "label": "SEC press release: Luckin Coffee charges", "url": "https://www.sec.gov/news/press-release/2020-319" }
+    ]
+  },
+  {
+    "slug": "evergrande-2021",
+    "subject": "China Evergrande Group",
+    "year": 2021,
+    "category": "leverage",
+    "market": "CN",
+    "sector": "Real Estate",
+    "summary": "Evergrande funded a very large property development pipeline with borrowed money and presales of unbuilt apartments. When refinancing tightened and sales slowed, the group could not meet offshore bond obligations and defaulted in 2021. A Hong Kong court later ordered the company into liquidation.",
+    "lesson": "Presales are customer money with a construction obligation attached, not free equity.",
+    "sources": [
+      { "label": "Wikipedia: China Evergrande Group", "url": "https://en.wikipedia.org/wiki/China_Evergrande_Group" },
+      { "label": "Wikipedia: 2020–2023 Chinese property sector crisis", "url": "https://en.wikipedia.org/wiki/2020%E2%80%932023_Chinese_property_sector_crisis" }
+    ]
+  },
+  {
+    "slug": "satyam-2009",
+    "subject": "Satyam Computer Services",
+    "year": 2009,
+    "category": "fraud",
+    "summary": "Satyam's founder and chairman admitted that the company's cash and profits had been inflated for years, contradicting audited accounts and a large reported cash balance. The disclosure wiped out the equity and forced a sale of the company. The case became a reference point for audit and board checks in Indian IT services.",
+    "lesson": "A cash balance you cannot reconcile is a warning, not a cushion.",
+    "sources": [
+      { "label": "Wikipedia: Satyam Computer Services", "url": "https://en.wikipedia.org/wiki/Satyam_Computer_Services" },
+      { "label": "SEC EDGAR: Satyam filings", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=satyam&type=20-F&dateb=&owner=include&count=40" }
+    ]
+  },
+  {
+    "slug": "pets-com-2000",
+    "subject": "Pets.com",
+    "year": 2000,
+    "category": "retail",
+    "market": "US",
+    "sector": "Consumer Cyclical",
+    "summary": "Pets.com sold pet supplies online with free shipping and heavy advertising, but order sizes were small and delivery costs were high. The company raised money in an IPO and burned it quickly as the dot-com market closed. It announced liquidation in November 2000, less than a year after listing.",
+    "lesson": "Free shipping and small baskets are a subsidy; the question is who pays for it.",
+    "sources": [
+      { "label": "Wikipedia: Pets.com", "url": "https://en.wikipedia.org/wiki/Pets.com" },
+      { "label": "SEC EDGAR: Pets.com filings", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=pets.com&type=10-K&dateb=&owner=include&count=40" }
+    ]
+  },
+  {
+    "slug": "webvan-2001",
+    "subject": "Webvan",
+    "year": 2001,
+    "category": "leverage",
+    "market": "US",
+    "sector": "Consumer Cyclical",
+    "summary": "Webvan built large automated grocery distribution centres and signed long leases before it had the order density to fill them. The fixed cost base arrived first, while customer adoption and basket sizes grew slowly. Webvan filed for bankruptcy in July 2001.",
+    "lesson": "Build capacity against proven demand, not against the demand in the slide deck.",
+    "sources": [
+      { "label": "Wikipedia: Webvan", "url": "https://en.wikipedia.org/wiki/Webvan" },
+      { "label": "SEC EDGAR: Webvan filings", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=webvan&type=10-K&dateb=&owner=include&count=40" }
+    ]
+  },
+  {
+    "slug": "worldcom-2002",
+    "subject": "WorldCom",
+    "year": 2002,
+    "category": "fraud",
+    "market": "US",
+    "sector": "Communication Services",
+    "summary": "WorldCom capitalised line costs that should have been expensed, which overstated profits and hid the strain from falling telecom prices. The adjustments became public in 2002 and the company restated billions in earnings. WorldCom filed for Chapter 11 in July 2002, then the largest bankruptcy in U.S. history.",
+    "lesson": "Capitalising operating costs buys time and sells the future at a discount.",
+    "sources": [
+      { "label": "Wikipedia: WorldCom scandal", "url": "https://en.wikipedia.org/wiki/WorldCom_scandal" },
+      { "label": "SEC: WorldCom litigation", "url": "https://www.sec.gov/divisions/enforce/actions/worldcom.htm" }
+    ]
+  }
+]
